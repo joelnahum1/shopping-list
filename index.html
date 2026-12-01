@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3a5f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>רשימת קניות</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Heebo & Inter for crisp Hebrew legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#1e3a5f',
+                            light: '#2c5282',
+                            dark: '#152a45',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for horizontal tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth transitions */
+        .dept-transition {
+            transition: background-color 0.25s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        /* Popover animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Prevent accidental text selection on rapid taps */
+        .tap-clean {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col antialiased selection:bg-brand selection:text-white">
+
+    <!-- Top Sticky Header: Stores + Main Action Bar -->
+    <header class="sticky top-0 z-30 bg-white shadow-sm border-b border-slate-200">
+        <!-- Row 1: Stores Horizontal Tabs -->
+        <div class="bg-brand text-white px-2 pt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="stores-bar" role="tablist" aria-label="חנויות">
+            <!-- Store tabs injected here -->
+        </div>
+
+        <!-- Row 2: Main Action Bar (Reset, Show Selected, Reorder Mode, Backup) -->
+        <div class="px-3 py-2.5 bg-white flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+                <!-- Show Selected / Show All Toggle Button -->
+                <button id="btn-toggle-show" onclick="toggleShowMode()" class="tap-clean flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all shadow-sm border border-brand bg-white text-brand hover:bg-slate-50 active:scale-95">
+                    <svg id="icon-show" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                    </svg>
+                    <span id="label-toggle-show">הצג</span>
+                    <span id="badge-selected-count" class="bg-brand text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- Reset Store Selections Button -->
+                <button id="btn-reset" onclick="confirmResetStore()" class="tap-clean flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-sm sm:text-base text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all active:scale-95">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>איפוס</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Reorder / Organize Mode Toggle -->
+                <button id="btn-edit-mode" onclick="toggleEditMode()" class="tap-clean flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-medium text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95" title="סידור ועריכת מחלקות ומוצרים">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                    </svg>
+                    <span id="label-edit-mode">סידור</span>
+                </button>
+
+                <!-- Backup / Export / Import Modal Trigger -->
+                <button onclick="openBackupModal()" class="tap-clean p-2.5 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95" title="גיבוי ושחזור נתונים" aria-label="גיבוי ושחזור">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Only: Horizontal Scrollable Department Pills -->
+        <div id="mobile-depts-bar" class="md:hidden bg-slate-50 px-2.5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-200">
+            <!-- Mobile department pills injected here -->
+        </div>
+    </header>
+
+    <!-- Main Layout Container: Desktop Right Sidebar + Main Content Area -->
+    <div class="flex-1 flex flex-col md:flex-row max-w-6xl w-full mx-auto">
+        
+        <!-- Desktop Right Sidebar: Departments Vertical Tabs -->
+        <aside id="desktop-depts-sidebar" class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-white border-l border-slate-200 p-3 gap-2 sticky top-[108px] h-[calc(100vh-108px)] overflow-y-auto">
+            <div class="flex items-center justify-between px-1 pb-1 border-b border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">מחלקות בחנות</span>
+                <button onclick="addDepartment()" class="text-xs font-bold text-brand hover:underline flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-slate-100">
+                    <span>+ מחלקה</span>
+                </button>
+            </div>
+            <div id="desktop-depts-list" class="flex flex-col gap-2">
+                <!-- Desktop department tabs injected here -->
+            </div>
+        </aside>
+
+        <!-- Main Content Area: Departments & Products -->
+        <main id="main-content" class="flex-1 p-3 sm:p-5 pb-28 space-y-5">
+            <!-- Departments and their product lists injected here -->
+        </main>
+    <!-- Floating Popover Bubble for 1, 2, 3, 4 (Row 1) and +, -, DEL (Row 2) -->
+    <div id="quantity-popover" class="hidden fixed z-50 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 animate-pop" role="dialog" aria-label="בחירת כמות">
+        <div class="grid grid-cols-4 gap-1.5 w-56" dir="ltr">
+            <!-- Row 1: 1, 2, 3, 4 -->
+            <button onclick="applyPopoverValue('1')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">1</button>
+            <button onclick="applyPopoverValue('2')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">2</button>
+            <button onclick="applyPopoverValue('3')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">3</button>
+            <button onclick="applyPopoverValue('4')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">4</button>
+            <!-- Row 2: +, -, DEL -->
+            <button onclick="applyPopoverValue('+')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-extrabold text-xl text-slate-800 transition-colors active:scale-95">+</button>
+            <button onclick="applyPopoverValue('-')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-extrabold text-xl text-slate-800 transition-colors active:scale-95">-</button>
+            <button onclick="requestDeleteFromPopover()" class="tap-clean col-span-2 h-12 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold text-sm tracking-wide transition-colors active:scale-95">DEL</button>
+        </div>
+    </div>
+
+    <!-- Custom Modal Dialog (Replaces native alert/confirm/prompt cleanly) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-pop">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+            <p id="modal-message" class="text-sm text-slate-600 hidden"></p>
+            <div id="modal-input-wrapper" class="hidden">
+                <input id="modal-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-base font-medium" />
+            </div>
+            <div id="modal-color-wrapper" class="hidden space-y-2">
+                <span class="text-xs font-semibold text-slate-500 block">צבע רקע למחלקה:</span>
+                <div id="modal-color-swatches" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div id="modal-backup-wrapper" class="hidden space-y-3">
+                <textarea id="modal-backup-text" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 text-slate-700 outline-none focus:border-brand" dir="ltr"></textarea>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="copyBackupToClipboard()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">העתק גיבוי</button>
+                    <button onclick="importBackupFromText()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">שחזר מהטקסט</button>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button id="modal-btn-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">ביטול</button>
+                <button id="modal-btn-confirm" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs">אישור</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-opacity"></div>
+
+    <script>
+        /**
+         * Curated Pastel Department Color Palette
+         * Soft, pleasant, high-contrast tints for clear visual separation between supermarket aisles
+         */
+        const DEPT_PALETTE = [
+            { id: 'mint',    name: 'ירקרק מנטה',   bg: '#ECFDF5', border: '#A7F3D0', pill: '#D1FAE5', text: '#065F46' },
+            { id: 'sky',     name: 'תכלת בהיר',    bg: '#F0F9FF', border: '#BAE6FD', pill: '#E0F2FE', text: '#075985' },
+            { id: 'amber',   name: 'צהוב חמים',    bg: '#FFFBEB', border: '#FDE68A', pill: '#FEF3C7', text: '#92400E' },
+            { id: 'rose',    name: 'ורדרד עדין',   bg: '#FFF1F2', border: '#FECDD3', pill: '#FFE4E6', text: '#9F1239' },
+            { id: 'violet',  name: 'סגלגל רך',     bg: '#F5F3FF', border: '#DDD6FE', pill: '#EDE9FE', text: '#5B21B6' },
+            { id: 'orange',  name: 'אפרסק',        bg: '#FFF7ED', border: '#FED7AA', pill: '#FFEDD5', text: '#9A3412' },
+            { id: 'teal',    name: 'טורקיז עדין',  bg: '#F0FDFA', border: '#99F6E4', pill: '#CCFBF1', text: '#115E59' },
+            { id: 'lime',    name: 'ליים בהיר',    bg: '#F7FEE7', border: '#D9F99D', pill: '#ECFCCB', text: '#3F6212' },
+            { id: 'indigo',  name: 'כחול אפרפר',   bg: '#EEF2FF', border: '#C7D2FE', pill: '#E0E7FF', text: '#3730A3' },
+            { id: 'stone',   name: 'בז׳ ניטרלי',   bg: '#FAFAF9', border: '#E7E5E4', pill: '#F5F5F4', text: '#44403C' }
+        ];
+
+        const STORAGE_KEY = 'smart_shopping_list_v1';
+
+        // Application State
+        let appState = {
+            stores: [],
+            activeStoreId: null,
+            activeDeptId: null,
+            showOnlySelected: false,
+            editMode: false
+        };
+
+        // Active Popover Tracking
+        let activePopover = {
+            deptId: null,
+            itemId: null
+        };
+
+        /**
+         * Generate unique ID
+         */
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        }
+
+        /**
+         * Get color object by ID with fallback
+         */
+        function getDeptColor(colorId) {
+            return DEPT_PALETTE.find(c => c.id === colorId) || DEPT_PALETTE[0];
+        }
+
+        /**
+         * Initialize state from localStorage or create helpful starter store
+         */
+        function initApp() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.stores) && parsed.stores.length > 0) {
+                        appState.stores = parsed.stores;
+                        appState.activeStoreId = parsed.activeStoreId || parsed.stores[0].id;
+                        const activeStore = getActiveStore();
+                        appState.activeDeptId = (activeStore && activeStore.departments.length > 0)
+                            ? activeStore.departments[0].id
+                            : null;
+                        renderAll();
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+
+            // Default Initial Sample Data (as described in user specification)
+            const storeId = uid();
+            const deptVegId = uid();
+            const deptFruitId = uid();
+            const deptDairyId = uid();
+
+            appState.stores = [
+                {
+                    id: storeId,
+                    name: 'חנות 1',
+                    departments: [
+                        {
+                            id: deptVegId,
+                            name: 'ירקות',
+                            colorId: 'mint',
+                            items: [
+                                { id: uid(), name: 'מלפפון', status: 'X' },
+                                { id: uid(), name: 'עגבניה', status: '-' },
+                                { id: uid(), name: 'פלפל', status: 'X' },
+                                { id: uid(), name: 'בצל לבן', status: '+' }
+                            ]
+                        },
+                        {
+                            id: deptFruitId,
+                            name: 'פירות',
+                            colorId: 'amber',
+                            items: [
+                                { id: uid(), name: 'תפוח עץ', status: '' },
+                                { id: uid(), name: 'בננה', status: '' }
+                            ]
+                        },
+                        {
+                            id: deptDairyId,
+                            name: 'מוצרי חלב',
+                            colorId: 'sky',
+                            items: [
+                                { id: uid(), name: 'חלב', status: '2' },
+                                { id: uid(), name: 'גבינה לבנה', status: '' },
+                                { id: uid(), name: 'קוטג׳', status: '' }
+                            ]
+                        }
+                    ]
+                }
+            ];
+            appState.activeStoreId = storeId;
+            appState.activeDeptId = deptVegId;
+            saveState();
+            renderAll();
+        }
+
+        /**
+         * Persist state to localStorage
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    stores: appState.stores,
+                    activeStoreId: appState.activeStoreId
+                }));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        /**
+         * Helpers to get current store & department
+         */
+        function getActiveStore() {
+            return appState.stores.find(s => s.id === appState.activeStoreId) || appState.stores[0] || null;
+        }
+
+        function getNextDefaultName(existingNames, prefix) {
+            let counter = 1;
+            while (existingNames.includes(`${prefix} ${counter}`)) {
+                counter++;
+            }
+            return `${prefix} ${counter}`;
+        }
+
+        /* =========================================================
+           STORE OPERATIONS
+           ========================================================= */
+
+        function selectStore(storeId) {
+            closePopover();
+            appState.activeStoreId = storeId;
+            const store = getActiveStore();
+            appState.activeDeptId = (store && store.departments.length > 0) ? store.departments[0].id : null;
+            saveState();
+            renderAll();
+        }
+
+        function addStore() {
+            closePopover();
+            const defaultName = getNextDefaultName(appState.stores.map(s => s.name), 'חנות');
+            openPromptModal({
+                title: 'הוספת חנות חדשה',
+                initialValue: defaultName,
+                placeholder: 'שם החנות...',
+                onConfirm: (val) => {
+                    const name = val.trim() || defaultName;
+                    const newStoreId = uid();
+                    const firstDeptId = uid();
+                    appState.stores.push({
+                        id: newStoreId,
+                        name,
+                        departments: [
+                            {
+                                id: firstDeptId,
+                                name: 'מחלקה 1',
+                                colorId: DEPT_PALETTE[0].id,
+                                items: []
+                            }
+                        ]
+                    });
+                    appState.activeStoreId = newStoreId;
+                    appState.activeDeptId = firstDeptId;
+                    appState.showOnlySelected = false;
+                    saveState();
+                    renderAll();
+                    showToast(`נוספה "${name}"`);
+                }
+            });
+        }
+
+        function renameStore(storeId) {
+            const store = appState.stores.find(s => s.id === storeId);
+            if (!store) return;
+            openPromptModal({
+                title: 'שינוי שם חנות',
+                initialValue: store.name,
+                onConfirm: (val) => {
+                    if (val.trim()) {
+                        store.name = val.trim();
+                        saveState();
+                        renderAll();
+                    }
+                }
+            });
+        }
+
+        function deleteStore(storeId) {
+            if (appState.stores.length <= 1) {
+                showToast('חייבת להישאר לפחות חנות אחת');
+                return;
+            }
+            const store = appState.stores.find(s => s.id === storeId);
+            if (!store) return;
+            openConfirmModal({
+                title: `מחיקת "${store.name}"`,
+                message: 'האם למחוק את החנות וכל המחלקות והמוצרים שבה?',
+                confirmText: 'מחק חנות',
+                danger: true,
+                onConfirm: () => {
+                    appState.stores = appState.stores.filter(s => s.id !== storeId);
+                    if (appState.activeStoreId === storeId) {
+                        appState.activeStoreId = appState.stores[0].id;
+                        const nextStore = getActiveStore();
+                        appState.activeDeptId = nextStore.departments[0]?.id || null;
+                    }
+                    saveState();
+                    renderAll();
+                    showToast('החנות נמחקה');
+                }
+            });
+        }
+
+        /* =========================================================
+           DEPARTMENT OPERATIONS
+           ========================================================= */
+
+        function addDepartment() {
+            const store = getActiveStore();
+            if (!store) return;
+            closePopover();
+
+            const defaultName = getNextDefaultName(store.departments.map(d => d.name), 'מחלקה');
+            const nextColor = DEPT_PALETTE[store.departments.length % DEPT_PALETTE.length];
+
+            openPromptModal({
+                title: 'הוספת מחלקה חדשה',
+                initialValue: defaultName,
+                selectedColorId: nextColor.id,
+                showColors: true,
+                onConfirm: (val, chosenColorId) => {
+                    const name = val.trim() || defaultName;
+                    const newDeptId = uid();
+                    store.departments.push({
+                        id: newDeptId,
+                        name,
+                        colorId: chosenColorId || nextColor.id,
+                        items: []
+                    });
+                    appState.activeDeptId = newDeptId;
+                    saveState();
+                    renderAll();
+                    scrollToDepartment(newDeptId);
+                }
+            });
+        }
+
+        function editDepartment(deptId) {
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            if (!dept) return;
+
+            openPromptModal({
+                title: 'עריכת מחלקה',
+                initialValue: dept.name,
+                selectedColorId: dept.colorId,
+                showColors: true,
+                onConfirm: (val, chosenColorId) => {
+                    if (val.trim()) dept.name = val.trim();
+                    if (chosenColorId) dept.colorId = chosenColorId;
+                    saveState();
+                    renderAll();
+                }
+            });
+        }
+
+        function deleteDepartment(deptId) {
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            if (!dept) return;
+
+            openConfirmModal({
+                title: `מחיקת מחלקת "${dept.name}"`,
+                message: 'האם למחוק מחלקה זו ואת כל המוצרים שבתוכה?',
+                confirmText: 'מחק מחלקה',
+                danger: true,
+                onConfirm: () => {
+                    store.departments = store.departments.filter(d => d.id !== deptId);
+                    if (appState.activeDeptId === deptId) {
+                        appState.activeDeptId = store.departments[0]?.id || null;
+                    }
+                    saveState();
+                    renderAll();
+                    showToast('המחלקה נמחקה');
+                }
+            });
+        }
+
+        function moveDepartment(deptId, direction) {
+            const store = getActiveStore();
+            if (!store) return;
+            const idx = store.departments.findIndex(d => d.id === deptId);
+            if (idx === -1) return;
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= store.departments.length) return;
+
+            const temp = store.departments[idx];
+            store.departments[idx] = store.departments[newIdx];
+            store.departments[newIdx] = temp;
+
+            saveState();
+            renderAll();
+        }
+
+        function scrollToDepartment(deptId) {
+            appState.activeDeptId = deptId;
+            renderDepartmentsNav();
+            const el = document.getElementById(`dept-card-${deptId}`);
+            if (el) {
+                const headerOffset = 145;
+                const elementPosition = el.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+            }
+        }
+
+        /* =========================================================
+           PRODUCT / ITEM OPERATIONS
+           ========================================================= */
+
+        function addProduct(deptId, inputEl) {
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            if (!dept) return;
+
+            const rawVal = inputEl ? inputEl.value.trim() : '';
+            const defaultName = getNextDefaultName(dept.items.map(i => i.name), 'מוצר');
+            const name = rawVal || defaultName;
+
+            dept.items.push({
+                id: uid(),
+                name,
+                status: ''
+            });
+
+            if (inputEl) inputEl.value = '';
+            saveState();
+            renderAll();
+        }
+
+        /**
+         * Primary Radio/Checkbox Toggle:
+         * - If currently empty -> sets 'X'
+         * - If currently 'X' or any quantity ('+', '-', '1'-'4') -> clears back to ''
+         */
+        function togglePrimaryStatus(deptId, itemId) {
+            closePopover();
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            const item = dept?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.status = item.status === '' ? 'X' : '';
+            saveState();
+            renderAll();
+        }
+
+        /**
+         * Open floating popover bubble next to the trigger button
+         */
+        function openQuantityPopover(event, deptId, itemId) {
+            event.stopPropagation();
+            const popover = document.getElementById('quantity-popover');
+
+            // Toggle off if clicking same trigger
+            if (!popover.classList.contains('hidden') && activePopover.itemId === itemId) {
+                closePopover();
+                return;
+            }
+
+            activePopover = { deptId, itemId };
+            const rect = event.currentTarget.getBoundingClientRect();
+            popover.classList.remove('hidden');
+
+            const popWidth = 240;
+            const popHeight = 122;
+
+            // Position neatly below/beside the button within viewport bounds
+            let left = rect.left;
+            if (left + popWidth > window.innerWidth - 12) {
+                left = window.innerWidth - popWidth - 12;
+            }
+            if (left < 12) left = 12;
+
+            let top = rect.bottom + 6;
+            if (top + popHeight > window.innerHeight - 12) {
+                top = rect.top - popHeight - 6;
+            }
+
+            popover.style.left = `${left}px`;
+            popover.style.top = `${top}px`;
+        }
+
+        function closePopover() {
+            const popover = document.getElementById('quantity-popover');
+            if (popover) popover.classList.add('hidden');
+            activePopover = { deptId: null, itemId: null };
+        }
+
+        function applyPopoverValue(val) {
+            const { deptId, itemId } = activePopover;
+            if (!deptId || !itemId) return;
+
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            const item = dept?.items.find(i => i.id === itemId);
+            if (item) {
+                item.status = val;
+                saveState();
+                renderAll();
+            }
+            closePopover();
+        }
+
+        function requestDeleteFromPopover() {
+            const { deptId, itemId } = activePopover;
+            closePopover();
+            if (!deptId || !itemId) return;
+
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            const item = dept?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            openConfirmModal({
+                title: 'מחיקת מוצר',
+                message: `האם למחוק לצמיתות את "${item.name}" מהמחלקה?`,
+                confirmText: 'מחק מוצר',
+                danger: true,
+                onConfirm: () => {
+                    dept.items = dept.items.filter(i => i.id !== itemId);
+                    saveState();
+                    renderAll();
+                    showToast(`"${item.name}" נמחק`);
+                }
+            });
+        }
+
+        function renameProduct(deptId, itemId) {
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            const item = dept?.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            openPromptModal({
+                title: 'עריכת שם מוצר',
+                initialValue: item.name,
+                onConfirm: (val) => {
+                    if (val.trim()) {
+                        item.name = val.trim();
+                        saveState();
+                        renderAll();
+                    }
+                }
+            });
+        }
+
+        function moveProduct(deptId, itemId, direction) {
+            const store = getActiveStore();
+            const dept = store?.departments.find(d => d.id === deptId);
+            if (!dept) return;
+
+            const idx = dept.items.findIndex(i => i.id === itemId);
+            if (idx === -1) return;
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= dept.items.length) return;
+
+            const temp = dept.items[idx];
+            dept.items[idx] = dept.items[newIdx];
+            dept.items[newIdx] = temp;
+
+            saveState();
+            renderAll();
+        }
+
+        /* =========================================================
+           GLOBAL MODES: SHOW SELECTED & RESET
+           ========================================================= */
+
+        function toggleShowMode() {
+            closePopover();
+            appState.showOnlySelected = !appState.showOnlySelected;
+            if (appState.showOnlySelected) {
+                appState.editMode = false; // Exit reorder mode when viewing shopping list
+            }
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleEditMode() {
+            closePopover();
+            appState.editMode = !appState.editMode;
+            if (appState.editMode) {
+                appState.showOnlySelected = false; // Show all items while organizing
+            }
+            renderAll();
+        }
+
+        function confirmResetStore() {
+            closePopover();
+            const store = getActiveStore();
+            if (!store) return;
+
+            openConfirmModal({
+                title: `איפוס בחירות ב"${store.name}"`,
+                message: 'פעולה זו תנקה את כל הסימונים (X, +, -, מספרים) ותציג את הרשימה המלאה של כל המוצרים.',
+                confirmText: 'אפס הכל',
+                danger: true,
+                onConfirm: () => {
+                    store.departments.forEach(dept => {
+                        dept.items.forEach(item => {
+                            item.status = '';
+                        });
+                    });
+                    appState.showOnlySelected = false;
+                    saveState();
+                    renderAll();
+                    showToast('כל הבחירות אופסו');
+                }
+            });
+        }
+
+        /* =========================================================
+           RENDERING
+           ========================================================= */
+
+        function renderAll() {
+            renderStoresBar();
+            renderActionBar();
+            renderDepartmentsNav();
+            renderMainContent();
+        }
+
+        function renderStoresBar() {
+            const bar = document.getElementById('stores-bar');
+            const activeStore = getActiveStore();
+
+            let html = appState.stores.map(store => {
+                const isActive = activeStore && store.id === activeStore.id;
+                return `
+                    <div role="tab" aria-selected="${isActive}" onclick="selectStore('${store.id}')"
+                         class="tap-clean group cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-t-xl font-bold text-sm sm:text-base whitespace-nowrap transition-all ${
+                            isActive
+                                ? 'bg-white text-brand shadow-xs'
+                                : 'bg-brand-light/60 text-white/90 hover:bg-brand-light'
+                         }">
+                        <span>${escapeHtml(store.name)}</span>
+                        ${isActive ? `
+                            <button onclick="event.stopPropagation(); renameStore('${store.id}')" class="p-1 rounded-md hover:bg-slate-100 text-slate-500 hover:text-brand" title="שנה שם חנות">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            </button>
+                            ${appState.stores.length > 1 ? `
+                                <button onclick="event.stopPropagation(); deleteStore('${store.id}')" class="p-1 rounded-md hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="מחק חנות">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            ` : ''}
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Add '+' Button to create a new store
+            html += `
+                <button onclick="addStore()" class="tap-clean flex items-center justify-center w-10 h-10 mb-0.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xl shrink-0 transition-colors active:scale-95" title="הוסף חנות חדשה" aria-label="הוסף חנות חדשה">+</button>
+            `;
+
+            bar.innerHTML = html;
+        }
+
+        function renderActionBar() {
+            const store = getActiveStore();
+            let selectedCount = 0;
+            if (store) {
+                store.departments.forEach(d => {
+                    d.items.forEach(i => {
+                        if (i.status !== '') selectedCount++;
+                    });
+                });
+            }
+
+            const btnShow = document.getElementById('btn-toggle-show');
+            const labelShow = document.getElementById('label-toggle-show');
+            const badgeCount = document.getElementById('badge-selected-count');
+
+            badgeCount.textContent = selectedCount;
+
+            if (appState.showOnlySelected) {
+                btnShow.className = 'tap-clean flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all shadow-sm border border-brand bg-brand text-white active:scale-95';
+                labelShow.textContent = 'הצג הכל';
+                badgeCount.className = 'bg-white text-brand text-xs font-extrabold px-2 py-0.5 rounded-full';
+            } else {
+                btnShow.className = 'tap-clean flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all shadow-sm border border-brand bg-white text-brand hover:bg-slate-50 active:scale-95';
+                labelShow.textContent = 'הצג';
+                badgeCount.className = 'bg-brand text-white text-xs font-extrabold px-2 py-0.5 rounded-full';
+            }
+
+            const btnEdit = document.getElementById('btn-edit-mode');
+            const labelEdit = document.getElementById('label-edit-mode');
+            if (appState.editMode) {
+                btnEdit.className = 'tap-clean flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-bold text-sm text-white bg-slate-800 border border-slate-800 transition-all active:scale-95';
+                labelEdit.textContent = 'סיום סידור';
+            } else {
+                btnEdit.className = 'tap-clean flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-medium text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95';
+                labelEdit.textContent = 'סידור';
+            }
+        }
+
+        function renderDepartmentsNav() {
+            const store = getActiveStore();
+            const mobileBar = document.getElementById('mobile-depts-bar');
+            const desktopList = document.getElementById('desktop-depts-list');
+
+            if (!store) {
+                mobileBar.innerHTML = '';
+                desktopList.innerHTML = '';
+                return;
+            }
+
+            // Filter visible departments when in "Show Selected" mode
+            const visibleDepts = appState.showOnlySelected
+                ? store.departments.filter(d => d.items.some(i => i.status !== ''))
+                : store.departments;
+
+            // Mobile Horizontal Pills
+            let mobileHtml = visibleDepts.map(dept => {
+                const color = getDeptColor(dept.colorId);
+                const isActive = appState.activeDeptId === dept.id;
+                const selCount = dept.items.filter(i => i.status !== '').length;
+                return `
+                    <button onclick="scrollToDepartment('${dept.id}')"
+                            style="background-color: ${color.pill}; border-color: ${isActive ? color.text : color.border}; color: ${color.text};"
+                            class="tap-clean shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold border-2 transition-all flex items-center gap-1.5 ${isActive ? 'shadow-xs scale-[1.02]' : 'opacity-90'}">
+                        <span>${escapeHtml(dept.name)}</span>
+                        ${selCount > 0 ? `<span class="text-xs px-1.5 py-0.2 rounded-full bg-white/80 font-extrabold">${selCount}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            if (!appState.showOnlySelected) {
+                mobileHtml += `
+                    <button onclick="addDepartment()" class="tap-clean shrink-0 px-3 py-1.5 rounded-full text-sm font-bold bg-white border border-dashed border-slate-400 text-slate-700 hover:bg-slate-100">
+                        + מחלקה
+                    </button>
+                `;
+            }
+            mobileBar.innerHTML = mobileHtml;
+
+            // Desktop Right Sidebar Vertical Tabs
+            let desktopHtml = visibleDepts.map((dept, idx) => {
+                const color = getDeptColor(dept.colorId);
+                const isActive = appState.activeDeptId === dept.id;
+                const selCount = dept.items.filter(i => i.status !== '').length;
+                return `
+                    <div onclick="scrollToDepartment('${dept.id}')"
+                         style="background-color: ${color.bg}; border-color: ${isActive ? color.text : color.border};"
+                         class="tap-clean cursor-pointer p-3 rounded-xl border-2 flex items-center justify-between transition-all hover:shadow-xs ${isActive ? 'shadow-sm translate-x-[-2px]' : ''}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color.text};"></span>
+                            <span class="font-bold text-base truncate" style="color: ${color.text};">${escapeHtml(dept.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${selCount > 0 ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white shadow-2xs" style="color: ${color.text};">${selCount}</span>` : ''}
+                            ${appState.editMode ? `
+                                <div class="flex items-center gap-0.5" onclick="event.stopPropagation()">
+                                    <button onclick="moveDepartment('${dept.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-white/70 disabled:opacity-30 text-slate-700" title="הזז למעלה">▲</button>
+                                    <button onclick="moveDepartment('${dept.id}', 1)" ${idx === visibleDepts.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-white/70 disabled:opacity-30 text-slate-700" title="הזז למטה">▼</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            desktopList.innerHTML = desktopHtml;
+        }
+
+        function renderMainContent() {
+            const main = document.getElementById('main-content');
+            const store = getActiveStore();
+
+            if (!store) {
+                main.innerHTML = '';
+                return;
+            }
+
+            // In "Show Selected" mode, only show departments with at least one selected item
+            const deptsToRender = appState.showOnlySelected
+                ? store.departments.filter(d => d.items.some(i => i.status !== ''))
+                : store.departments;
+
+            if (appState.showOnlySelected && deptsToRender.length === 0) {
+                main.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3 shadow-xs mt-4">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-800">לא נבחרו מוצרים לקנייה</h2>
+                        <p class="text-sm text-slate-500">חזור לרשימה המלאה וסמן את המוצרים שברצונך לקנות.</p>
+                        <button onclick="toggleShowMode()" class="mt-2 px-5 py-2.5 rounded-xl bg-brand text-white font-bold text-sm hover:bg-brand-light">חזרה לרשימה המלאה</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = deptsToRender.map((dept, deptIdx) => {
+                const color = getDeptColor(dept.colorId);
+                const itemsToRender = appState.showOnlySelected
+                    ? dept.items.filter(i => i.status !== '')
+                    : dept.items;
+
+                return `
+                    <section id="dept-card-${dept.id}"
+                             style="background-color: ${color.bg}; border-color: ${color.border};"
+                             class="dept-transition rounded-2xl border-2 p-3.5 sm:p-4 shadow-xs">
+                        
+                        <!-- Department Header -->
+                        <div class="flex items-center justify-between gap-2 pb-3 mb-2.5 border-b" style="border-color: ${color.border};">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-3.5 h-3.5 rounded-full shrink-0 shadow-2xs" style="background-color: ${color.text};"></span>
+                                <h2 class="text-lg sm:text-xl font-extrabold truncate" style="color: ${color.text};">${escapeHtml(dept.name)}</h2>
+                            </div>
+
+                            <!-- Department Controls (Color/Rename, Reorder, Delete) -->
+                            ${!appState.showOnlySelected ? `
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${appState.editMode ? `
+                                        <button onclick="moveDepartment('${dept.id}', -1)" ${deptIdx === 0 ? 'disabled' : ''} class="tap-clean p-2 rounded-lg bg-white/80 hover:bg-white disabled:opacity-30 text-slate-700 font-bold text-xs shadow-2xs" title="הזז מחלקה למעלה">▲</button>
+                                        <button onclick="moveDepartment('${dept.id}', 1)" ${deptIdx === deptsToRender.length - 1 ? 'disabled' : ''} class="tap-clean p-2 rounded-lg bg-white/80 hover:bg-white disabled:opacity-30 text-slate-700 font-bold text-xs shadow-2xs" title="הזז מחלקה למטה">▼</button>
+                                    ` : ''}
+                                    <button onclick="editDepartment('${dept.id}')" class="tap-clean p-2 rounded-lg bg-white/70 hover:bg-white text-slate-600 hover:text-slate-900 transition-colors" title="ערוך שם או צבע מחלקה">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    </button>
+                                    ${appState.editMode ? `
+                                        <button onclick="deleteDepartment('${dept.id}')" class="tap-clean p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors" title="מחק מחלקה">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Product Rows List -->
+                        <div class="space-y-2">
+                            ${itemsToRender.length === 0 ? `
+                                <p class="text-sm text-slate-400 py-2 px-1">אין עדיין מוצרים במחלקה זו.</p>
+                            ` : itemsToRender.map((item, itemIdx) => {
+                                const isSelected = item.status !== '';
+                                return `
+                                    <div class="flex items-center justify-between gap-2 bg-white/95 hover:bg-white px-2.5 py-2 rounded-xl border transition-all ${
+                                        isSelected ? 'border-slate-300 shadow-2xs' : 'border-slate-200/70'
+                                    }">
+                                        <!-- Right Side: Primary Radio/Check Toggle + Popover Trigger + Product Name -->
+                                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                                            <!-- 1. Primary Toggle Button (Empty <-> X, or displays +, -, 1-4) -->
+                                            <button onclick="togglePrimaryStatus('${dept.id}', '${item.id}')"
+                                                    aria-label="סמן ${escapeHtml(item.name)}"
+                                                    class="tap-clean w-11 h-11 rounded-xl border-2 flex items-center justify-center font-extrabold text-xl shrink-0 transition-all active:scale-90 ${
+                                                        isSelected
+                                                            ? 'bg-brand border-brand text-white shadow-xs'
+                                                            : 'bg-slate-50 border-slate-300 text-transparent hover:border-brand/60'
+                                                    }">
+                                                ${escapeHtml(item.status)}
+                                            </button>
+
+                                            <!-- 2. Popover Trigger Button (1-4, +, -, DEL) -->
+                                            <button onclick="openQuantityPopover(event, '${dept.id}', '${item.id}')"
+                                                    aria-label="אפשרויות כמות עבור ${escapeHtml(item.name)}"
+                                                    class="tap-clean w-8 h-11 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition-colors active:scale-95"
+                                                    title="בחר כמות (1-4, +, -) או מחיקה">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                                                </svg>
+                                            </button>
+
+                                            <!-- 3. Product Name -->
+                                            <span ondblclick="renameProduct('${dept.id}', '${item.id}')"
+                                                  class="text-base sm:text-lg px-1.5 truncate select-none ${
+                                                      isSelected ? 'font-bold text-slate-900' : 'font-medium text-slate-700'
+                                                  }">
+                                                ${escapeHtml(item.name)}
+                                            </span>
+                                        </div>
+
+                                        <!-- Left Side: Inline Rename & Reorder Arrows -->
+                                        ${!appState.showOnlySelected ? `
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                <button onclick="renameProduct('${dept.id}', '${item.id}')" class="tap-clean p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="ערוך שם מוצר">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                </button>
+                                                ${appState.editMode ? `
+                                                    <button onclick="moveProduct('${dept.id}', '${item.id}', -1)" ${itemIdx === 0 ? 'disabled' : ''} class="tap-clean p-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 font-bold text-xs" title="הזז למעלה">▲</button>
+                                                    <button onclick="moveProduct('${dept.id}', '${item.id}', 1)" ${itemIdx === itemsToRender.length - 1 ? 'disabled' : ''} class="tap-clean p-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 font-bold text-xs" title="הזז למטה">▼</button>
+                                                ` : ''}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Quick Add Product Row at Bottom of Department (Hidden in Shopping Mode) -->
+                        ${!appState.showOnlySelected ? `
+                            <form onsubmit="event.preventDefault(); addProduct('${dept.id}', this.querySelector('input'));" class="mt-3 flex items-center gap-2">
+                                <input type="text"
+                                       placeholder="+ הוסף מוצר (ברירת מחדל: ${getNextDefaultName(dept.items.map(i => i.name), 'מוצר')})"
+                                       class="flex-1 bg-white/85 focus:bg-white px-3.5 py-2.5 rounded-xl border border-slate-300/80 focus:border-brand outline-none text-sm sm:text-base placeholder:text-slate-400" />
+                                <button type="submit" class="tap-clean px-4 py-2.5 rounded-xl bg-white hover:bg-brand hover:text-white text-brand font-bold text-sm border border-slate-300/80 shadow-2xs transition-colors shrink-0">
+                                    הוסף
+                                </button>
+                            </form>
+                        ` : ''}
+                    </section>
+                `;
+            }).join('');
+
+            // Bottom "Add Department" button for convenience
+            if (!appState.showOnlySelected) {
+                html += `
+                    <button onclick="addDepartment()" class="tap-clean w-full py-3.5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand text-slate-600 hover:text-brand font-bold text-base bg-white/60 hover:bg-white transition-all flex items-center justify-center gap-2">
+                        <span class="text-xl">+</span>
+                        <span>הוסף מחלקה חדשה</span>
+                    </button>
+                `;
+            }
+
+            main.innerHTML = html;
+        }
+
+        /* =========================================================
+           CUSTOM MODALS & BACKUP UTILITIES
+           ========================================================= */
+
+        let modalConfirmCallback = null;
+        let modalSelectedColor = null;
+
+        function openPromptModal({ title, initialValue = '', placeholder = '', showColors = false, selectedColorId = null, onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').classList.add('hidden');
+            document.getElementById('modal-backup-wrapper').classList.add('hidden');
+
+            const inputWrapper = document.getElementById('modal-input-wrapper');
+            const input = document.getElementById('modal-input');
+            inputWrapper.classList.remove('hidden');
+            input.value = initialValue;
+            input.placeholder = placeholder;
+
+            const colorWrapper = document.getElementById('modal-color-wrapper');
+            if (showColors) {
+                colorWrapper.classList.remove('hidden');
+                modalSelectedColor = selectedColorId || DEPT_PALETTE[0].id;
+                renderColorSwatches();
+            } else {
+                colorWrapper.classList.add('hidden');
+                modalSelectedColor = null;
+            }
+
+            const btnConfirm = document.getElementById('modal-btn-confirm');
+            btnConfirm.textContent = 'שמור';
+            btnConfirm.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs';
+
+            modalConfirmCallback = () => {
+                onConfirm(input.value, modalSelectedColor);
+                closeModal();
+            };
+
+            btnConfirm.onclick = modalConfirmCallback;
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    modalConfirmCallback();
+                }
+            };
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 40);
+        }
+
+        function renderColorSwatches() {
+            const container = document.getElementById('modal-color-swatches');
+            container.innerHTML = DEPT_PALETTE.map(c => {
+                const active = c.id === modalSelectedColor;
+                return `
+                    <button type="button" onclick="modalSelectedColor = '${c.id}'; renderColorSwatches();"
+                            style="background-color: ${c.pill}; border-color: ${active ? c.text : c.border};"
+                            class="w-9 h-9 rounded-full border-2 flex items-center justify-center transition-transform ${active ? 'scale-110 shadow-xs' : ''}"
+                            title="${c.name}">
+                        ${active ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: ${c.text};"></span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openConfirmModal({ title, message, confirmText = 'אישור', danger = false, onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+
+            const msgEl = document.getElementById('modal-message');
+            msgEl.textContent = message;
+            msgEl.classList.remove('hidden');
+
+            document.getElementById('modal-input-wrapper').classList.add('hidden');
+            document.getElementById('modal-color-wrapper').classList.add('hidden');
+            document.getElementById('modal-backup-wrapper').classList.add('hidden');
+
+            const btnConfirm = document.getElementById('modal-btn-confirm');
+            btnConfirm.textContent = confirmText;
+            btnConfirm.className = danger
+                ? 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs'
+                : 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs';
+
+            btnConfirm.onclick = () => {
+                onConfirm();
+                closeModal();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function openBackupModal() {
+            closePopover();
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = 'גיבוי ושחזור רשימות';
+            const msgEl = document.getElementById('modal-message');
+            msgEl.textContent = 'ניתן להעתיק את קוד הגיבוי כדי להעביר את החנויות והמוצרים למכשיר אחר, או להדביק כאן גיבוי קודם וללחוץ על שחזור.';
+            msgEl.classList.remove('hidden');
+
+            document.getElementById('modal-input-wrapper').classList.add('hidden');
+            document.getElementById('modal-color-wrapper').classList.add('hidden');
+            document.getElementById('modal-backup-wrapper').classList.remove('hidden');
+
+            const textarea = document.getElementById('modal-backup-text');
+            textarea.value = JSON.stringify(appState.stores);
+
+            const btnConfirm = document.getElementById('modal-btn-confirm');
+            btnConfirm.textContent = 'סגור';
+            btnConfirm.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs';
+            btnConfirm.onclick = closeModal;
+
+            modal.classList.remove('hidden');
+        }
+
+        function copyBackupToClipboard() {
+            const textarea = document.getElementById('modal-backup-text');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('הגיבוי הועתק ללוח');
+        }
+
+        function importBackupFromText() {
+            const textarea = document.getElementById('modal-backup-text');
+            try {
+                const parsed = JSON.parse(textarea.value.trim());
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error('Invalid format');
+                }
+                appState.stores = parsed;
+                appState.activeStoreId = parsed[0].id;
+                appState.activeDeptId = parsed[0].departments?.[0]?.id || null;
+                appState.showOnlySelected = false;
+                saveState();
+                renderAll();
+                closeModal();
+                showToast('הנתונים שוחזרו בהצלחה!');
+            } catch (e) {
+                showToast('שגיאה: קוד הגיבוי אינו תקין');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2400);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Close popover on outside click or Escape key
+        document.addEventListener('click', (e) => {
+            const popover = document.getElementById('quantity-popover');
+            if (popover && !popover.classList.contains('hidden') && !popover.contains(e.target)) {
+                closePopover();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePopover();
+                closeModal();
+            }
+        });
+
+        // Start App
+        window.onload = initApp;
+    </script>
+</body>
+</html>
