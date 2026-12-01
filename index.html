@@ -1,1345 +1,1952 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1e3a5f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <title>רשימת קניות</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Heebo & Inter for crisp Hebrew legibility -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="רשימת קניות" />
+  <title>רשימת קניות</title>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Heebo', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            DEFAULT: '#1e3a5f',
-                            light: '#2c5282',
-                            dark: '#152a45',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+  <!-- Inline SVG App Icon & PWA Manifest for Add-to-Home-Screen -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 22h28l-3 22H21L18 22z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 22v-4a7 7 0 0 1 14 0v4' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M26 33l4 4 8-8' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 22h28l-3 22H21L18 22z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M25 22v-4a7 7 0 0 1 14 0v4' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M26 33l4 4 8-8' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%A7%D7%A0%D7%99%D7%95%D7%AA%22%2C%22short_name%22%3A%22%D7%A7%D7%A0%D7%99%D7%95%D7%AA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%230f766e%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22he%22%7D" />
 
-    <style>
-        /* Custom Scrollbar for horizontal tabs */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --highlight-bg: #e0f2fe;
+      --highlight-border: #0284c7;
+      --highlight-text: #0c4a6e;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
 
-        /* Smooth transitions */
-        .dept-transition {
-            transition: background-color 0.25s ease, transform 0.15s ease, box-shadow 0.15s ease;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* Popover animation */
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.92) translateY(-4px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-pop {
-            animation: popIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
 
-        /* Prevent accidental text selection on rapid taps */
-        .tap-clean {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-    </style>
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Row 1: Store Tabs */
+    .stores-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .stores-bar::-webkit-scrollbar { display: none; }
+
+    .store-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .store-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+    .store-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 12px;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .store-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px dashed #94a3b8;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Row 2: Single-Row Action Bar (Strictly 1 row on mobile) */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--bg-surface);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-show {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-show.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-show .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .btn-show.active .count-badge {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .btn-icon:active { transform: scale(0.95); }
+    .btn-icon.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .btn-icon.active-dark {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #ffffff;
+    }
+
+    /* Row 3: Department Navigation Pills */
+    .depts-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: #ffffff;
+      border-top: 1px solid #f1f5f9;
+    }
+    .depts-bar::-webkit-scrollbar { display: none; }
+    .depts-bar.hidden { display: none; }
+
+    .dept-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .dept-pill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .btn-add-dept-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 10px 90px;
+    }
+
+    /* Department Card */
+    .dept-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dept-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+
+    .dept-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dept-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dept-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .dept-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .dept-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.85);
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dept-mini-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Product List inside Department */
+    .products-list {
+      background: #ffffff;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Normal Mode Product Row (Full-Row Highlight, NO 'X') */
+    .product-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 46px;
+      padding: 6px 10px 6px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+
+    .product-row.selected {
+      background-color: var(--highlight-bg);
+      border-color: var(--highlight-border);
+      border-right-width: 5px;
+    }
+
+    .product-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      padding: 4px 0;
+    }
+
+    .product-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1e293b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .product-row.selected .product-name {
+      font-weight: 700;
+      color: var(--highlight-text);
+    }
+
+    .qty-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--highlight-border);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      direction: ltr;
+    }
+
+    .bubble-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .product-row.selected .bubble-trigger {
+      background: #ffffff;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    /* Sort / Reorder Mode Product Row (Clean: ONLY full product name + Up/Down arrows) */
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 46px;
+      padding: 6px 12px 6px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .sort-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0f172a;
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .sort-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .arrow-btn:active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .arrow-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    /* Inline Quick Add Product Row at Bottom of Department */
+    .quick-add-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 2px 2px;
+    }
+    .quick-add-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 14px;
+      color: #0f172a;
+      outline: none;
+    }
+    .quick-add-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+    .quick-add-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Compact Shopping View Mode ("הצג") */
+    .compact-view-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compact-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .compact-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-copy-list {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .compact-item {
+      padding: 6px 4px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.35;
+      cursor: pointer;
+      border-radius: 6px;
+      user-select: none;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+    .compact-item:active {
+      background: #f1f5f9;
+    }
+    .compact-item.checked-off {
+      text-decoration: line-through;
+      color: #94a3b8;
+      opacity: 0.65;
+    }
+
+    .compact-divider {
+      margin: 6px 0;
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 15px;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+
+    /* Smart Bubble Popover */
+    .smart-bubble {
+      position: fixed;
+      z-index: 60;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 44px);
+      gap: 6px;
+      direction: ltr;
+    }
+    .smart-bubble.hidden { display: none; }
+
+    .bubble-opt {
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bubble-opt:active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .bubble-opt.del {
+      grid-column: span 2;
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--primary); }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .modal-textarea:focus { border-color: var(--primary); }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .color-swatch {
+      height: 36px;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-swatch.selected {
+      border-color: #0f172a;
+      transform: scale(1.06);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger-solid {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .empty-state h3 {
+      margin: 0 0 8px;
+      color: var(--text-main);
+      font-size: 17px;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col antialiased selection:bg-brand selection:text-white">
+<body>
 
-    <!-- Top Sticky Header: Stores + Main Action Bar -->
-    <header class="sticky top-0 z-30 bg-white shadow-sm border-b border-slate-200">
-        <!-- Row 1: Stores Horizontal Tabs -->
-        <div class="bg-brand text-white px-2 pt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="stores-bar" role="tablist" aria-label="חנויות">
-            <!-- Store tabs injected here -->
+  <!-- Sticky Top Header -->
+  <header class="app-header">
+    <!-- Row 1: Stores Bar -->
+    <div id="storesBar" class="stores-bar" role="tablist" aria-label="חנויות"></div>
+
+    <!-- Row 2: Single-Row Action Bar -->
+    <div class="action-bar">
+      <button id="btnShowMode" class="btn-show" onclick="toggleShowMode()" aria-label="הצג רשימה לקנייה">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <path d="m9 14 2 2 4-4"/>
+        </svg>
+        <span id="btnShowLabel">הצג</span>
+        <span id="selectedCountBadge" class="count-badge">0</span>
+      </button>
+
+      <div class="action-group">
+        <!-- Reset Selections Button -->
+        <button class="btn-icon danger" onclick="openResetConfirmModal()" title="איפוס סימונים בחנות" aria-label="איפוס סימונים בחנות">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+
+        <!-- Sort / Reorder Mode Toggle Button -->
+        <button id="btnSortMode" class="btn-icon" onclick="toggleSortMode()" title="סידור מחלקות ומוצרים" aria-label="סידור מחלקות ומוצרים">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 15 5 5 5-5"/>
+            <path d="m7 9 5-5 5 5"/>
+          </svg>
+        </button>
+
+        <!-- Backup / Restore Button -->
+        <button class="btn-icon" onclick="openBackupModal()" title="גיבוי ושחזור" aria-label="גיבוי ושחזור">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 3: Department Pills Bar -->
+    <div id="deptsBar" class="depts-bar"></div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContainer" class="main-container"></main>
+
+  <!-- Smart Bubble Popover (1, 2, 3, 4, +, -, DEL) -->
+  <div id="smartBubble" class="smart-bubble hidden" role="dialog" aria-label="בחירת כמות">
+    <button class="bubble-opt" onclick="selectBubbleQty('1')">1</button>
+    <button class="bubble-opt" onclick="selectBubbleQty('2')">2</button>
+    <button class="bubble-opt" onclick="selectBubbleQty('3')">3</button>
+    <button class="bubble-opt" onclick="selectBubbleQty('4')">4</button>
+    <button class="bubble-opt" onclick="selectBubbleQty('+')">+</button>
+    <button class="bubble-opt" onclick="selectBubbleQty('-')">-</button>
+    <button class="bubble-opt del" onclick="deleteBubbleProduct()">DEL</button>
+  </div>
+
+  <!-- Generic Modal Backdrop -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div id="modalBox" class="modal-box" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS & STATE
+       ========================================================================= */
+    const STORAGE_KEY = 'smartShoppingList_v2';
+    const LEGACY_KEYS = ['shoppingListApp_v1', 'shoppingListData', 'smartShoppingList', 'stores'];
+
+    const PASTEL_COLORS = [
+      '#dcfce7', // Mint Green
+      '#fef9c3', // Soft Lemon
+      '#dbeafe', // Sky Blue
+      '#fce7f3', // Soft Rose
+      '#f3e8ff', // Lavender
+      '#ffedd5', // Peach
+      '#ccfbf1', // Aqua Teal
+      '#e0e7ff', // Periwinkle
+      '#fae8ff', // Orchid
+      '#fef3c7', // Warm Amber
+      '#e2e8f0', // Cool Slate
+      '#fee2e2'  // Blush Coral
+    ];
+
+    let appState = {
+      stores: [],
+      activeStoreId: null,
+      isSortMode: false,
+      isCompactView: false,
+      checkedOffCompactIds: {} // ephemeral check-off state while shopping in Compact View
+    };
+
+    let bubbleContext = {
+      deptId: null,
+      productId: null
+    };
+
+    /* =========================================================================
+       2. STORAGE & MIGRATION
+       ========================================================================= */
+    function uid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function normalizeStoresData(raw) {
+      if (!raw) return null;
+      let storesArr = Array.isArray(raw) ? raw : (Array.isArray(raw.stores) ? raw.stores : null);
+      if (!storesArr || storesArr.length === 0) return null;
+
+      return storesArr.map((store, sIdx) => ({
+        id: store.id || uid(),
+        name: String(store.name || `חנות ${sIdx + 1}`),
+        departments: Array.isArray(store.departments) ? store.departments.map((dept, dIdx) => {
+          const items = Array.isArray(dept.products) ? dept.products : (Array.isArray(dept.items) ? dept.items : []);
+          return {
+            id: dept.id || uid(),
+            name: String(dept.name || `מחלקה ${dIdx + 1}`),
+            color: dept.color || PASTEL_COLORS[dIdx % PASTEL_COLORS.length],
+            products: items.map((prod, pIdx) => {
+              // Support migrating older schemas (e.g., status: 'X' | '2' | '+' | '-')
+              let selected = Boolean(prod.selected);
+              let qty = prod.qty ? String(prod.qty) : null;
+              if (!selected && prod.status) {
+                selected = true;
+                qty = prod.status === 'X' ? null : String(prod.status);
+              }
+              return {
+                id: prod.id || uid(),
+                name: String(prod.name || `מוצר ${pIdx + 1}`),
+                selected,
+                qty
+              };
+            })
+          };
+        }) : []
+      }));
+    }
+
+    function getDefaultStores() {
+      return [
+        {
+          id: uid(),
+          name: 'סופר ראשי',
+          departments: [
+            {
+              id: uid(),
+              name: 'ירקות ופירות',
+              color: PASTEL_COLORS[0],
+              products: [
+                { id: uid(), name: 'מלפפון', selected: true, qty: null },
+                { id: uid(), name: 'עגבניה', selected: true, qty: '-' },
+                { id: uid(), name: 'פלפל', selected: true, qty: '+' },
+                { id: uid(), name: 'בצל יבש', selected: false, qty: null },
+                { id: uid(), name: 'בננות', selected: false, qty: null }
+              ]
+            },
+            {
+              id: uid(),
+              name: 'מוצרי חלב',
+              color: PASTEL_COLORS[2],
+              products: [
+                { id: uid(), name: 'חלב', selected: true, qty: '2' },
+                { id: uid(), name: 'קוטג׳', selected: false, qty: null },
+                { id: uid(), name: 'גבינה צהובה', selected: false, qty: null }
+              ]
+            },
+            {
+              id: uid(),
+              name: 'מאפים ולחם',
+              color: PASTEL_COLORS[1],
+              products: [
+                { id: uid(), name: 'לחם פרוס', selected: false, qty: null },
+                { id: uid(), name: 'פיתות', selected: false, qty: null }
+              ]
+            }
+          ]
+        }
+      ];
+    }
+
+    function loadState() {
+      try {
+        // 1. Check primary key
+        const primaryRaw = localStorage.getItem(STORAGE_KEY);
+        if (primaryRaw) {
+          const parsed = JSON.parse(primaryRaw);
+          const normalized = normalizeStoresData(parsed);
+          if (normalized) {
+            appState.stores = normalized;
+            appState.activeStoreId = parsed.activeStoreId && normalized.some(s => s.id === parsed.activeStoreId)
+              ? parsed.activeStoreId
+              : normalized[0].id;
+            return;
+          }
+        }
+
+        // 2. Check legacy keys to seamlessly preserve existing data
+        for (const key of LEGACY_KEYS) {
+          const legacyRaw = localStorage.getItem(key);
+          if (legacyRaw) {
+            const parsed = JSON.parse(legacyRaw);
+            const normalized = normalizeStoresData(parsed);
+            if (normalized) {
+              appState.stores = normalized;
+              appState.activeStoreId = (parsed && parsed.activeStoreId && normalized.some(s => s.id === parsed.activeStoreId))
+                ? parsed.activeStoreId
+                : normalized[0].id;
+              saveState();
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Error loading from localStorage:', err);
+      }
+
+      // 3. Fallback default data if completely empty
+      appState.stores = getDefaultStores();
+      appState.activeStoreId = appState.stores[0].id;
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          stores: appState.stores,
+          activeStoreId: appState.activeStoreId
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error('Error saving to localStorage:', err);
+        showToast('שגיאה בשמירת הנתונים במכשיר');
+      }
+    }
+
+    function getActiveStore() {
+      return appState.stores.find(s => s.id === appState.activeStoreId) || appState.stores[0];
+    }
+
+    /* =========================================================================
+       3. NAVIGATION & MODE TOGGLES
+       ========================================================================= */
+    function switchStore(storeId) {
+      closeSmartBubble();
+      appState.activeStoreId = storeId;
+      appState.checkedOffCompactIds = {};
+      saveState();
+      renderAll();
+    }
+
+    function toggleShowMode() {
+      closeSmartBubble();
+      appState.isCompactView = !appState.isCompactView;
+      if (appState.isCompactView) {
+        appState.isSortMode = false;
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function toggleSortMode() {
+      closeSmartBubble();
+      appState.isSortMode = !appState.isSortMode;
+      if (appState.isSortMode) {
+        appState.isCompactView = false;
+      }
+      renderAll();
+    }
+
+    function scrollToDepartment(deptId) {
+      const el = document.getElementById('dept_' + deptId);
+      if (!el) return;
+      const headerHeight = document.querySelector('.app-header').offsetHeight || 120;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerHeight - 8;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       4. PRODUCT SELECTION & SMART BUBBLE
+       ========================================================================= */
+    function toggleProductSelect(deptId, productId) {
+      closeSmartBubble();
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      if (!dept) return;
+      const prod = dept.products.find(p => p.id === productId);
+      if (!prod) return;
+
+      if (prod.selected) {
+        prod.selected = false;
+        prod.qty = null;
+      } else {
+        prod.selected = true;
+        prod.qty = null;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openSmartBubble(event, deptId, productId) {
+      event.stopPropagation();
+      const bubble = document.getElementById('smartBubble');
+
+      // Toggle closed if clicking the same trigger
+      if (!bubble.classList.contains('hidden') &&
+          bubbleContext.deptId === deptId &&
+          bubbleContext.productId === productId) {
+        closeSmartBubble();
+        return;
+      }
+
+      bubbleContext = { deptId, productId };
+      bubble.classList.remove('hidden');
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const bubbleWidth = bubble.offsetWidth || 200;
+      const bubbleHeight = bubble.offsetHeight || 102;
+
+      let left = rect.left;
+      if (left + bubbleWidth > window.innerWidth - 10) {
+        left = window.innerWidth - bubbleWidth - 10;
+      }
+      if (left < 10) left = 10;
+
+      let top = rect.bottom + 6;
+      if (top + bubbleHeight > window.innerHeight - 10) {
+        top = rect.top - bubbleHeight - 6;
+      }
+
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+    }
+
+    function closeSmartBubble() {
+      const bubble = document.getElementById('smartBubble');
+      if (bubble) bubble.classList.add('hidden');
+      bubbleContext = { deptId: null, productId: null };
+    }
+
+    function selectBubbleQty(qtyVal) {
+      const { deptId, productId } = bubbleContext;
+      if (!deptId || !productId) return;
+
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      const prod = dept ? dept.products.find(p => p.id === productId) : null;
+      if (prod) {
+        prod.selected = true;
+        prod.qty = qtyVal;
+        saveState();
+        renderAll();
+      }
+      closeSmartBubble();
+    }
+
+    function deleteBubbleProduct() {
+      const { deptId, productId } = bubbleContext;
+      closeSmartBubble();
+      if (!deptId || !productId) return;
+
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      if (!dept) return;
+      const idx = dept.products.findIndex(p => p.id === productId);
+      if (idx === -1) return;
+
+      const removedName = dept.products[idx].name;
+      dept.products.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast(`המוצר "${removedName}" נמחק`);
+    }
+
+    document.addEventListener('click', (e) => {
+      const bubble = document.getElementById('smartBubble');
+      if (!bubble.classList.contains('hidden') && !bubble.contains(e.target)) {
+        closeSmartBubble();
+      }
+    });
+
+    /* =========================================================================
+       5. REORDERING WITH FINGER-TRACKING AUTO-SCROLL
+       ========================================================================= */
+    function moveProduct(deptId, prodIdx, direction) {
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      if (!dept) return;
+
+      const targetIdx = prodIdx + direction;
+      if (targetIdx < 0 || targetIdx >= dept.products.length) return;
+
+      const prod = dept.products[prodIdx];
+      const rowEl = document.getElementById('sort_prod_' + prod.id);
+      const rowStep = rowEl ? (rowEl.offsetHeight + 5) : 51;
+
+      const temp = dept.products[prodIdx];
+      dept.products[prodIdx] = dept.products[targetIdx];
+      dept.products[targetIdx] = temp;
+
+      saveState();
+      renderAll();
+
+      // Keep the moved row and arrow button physically anchored right under the user's thumb
+      window.scrollBy({
+        top: direction * rowStep,
+        behavior: 'instant'
+      });
+    }
+
+    function moveDepartment(deptIdx, direction) {
+      const store = getActiveStore();
+      const targetIdx = deptIdx + direction;
+      if (targetIdx < 0 || targetIdx >= store.departments.length) return;
+
+      const dept = store.departments[deptIdx];
+      const cardEl = document.getElementById('dept_' + dept.id);
+      const cardStep = cardEl ? (cardEl.offsetHeight + 12) : 140;
+
+      const temp = store.departments[deptIdx];
+      store.departments[deptIdx] = store.departments[targetIdx];
+      store.departments[targetIdx] = temp;
+
+      saveState();
+      renderAll();
+
+      window.scrollBy({
+        top: direction * cardStep,
+        behavior: 'instant'
+      });
+    }
+
+    /* =========================================================================
+       6. ADD / EDIT / DELETE STORES, DEPARTMENTS & PRODUCTS
+       ========================================================================= */
+    function addProductInline(deptId, inputEl) {
+      const name = inputEl.value.trim();
+      if (!name) return;
+
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      if (!dept) return;
+
+      dept.products.push({
+        id: uid(),
+        name,
+        selected: false,
+        qty: null
+      });
+      inputEl.value = '';
+      saveState();
+      renderAll();
+      showToast(`נוסף "${name}"`);
+    }
+
+    function openAddStoreModal() {
+      closeSmartBubble();
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">הוספת חנות חדשה</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
         </div>
+        <label class="modal-label" for="newStoreName">שם החנות</label>
+        <input id="newStoreName" class="modal-input" type="text" placeholder="לדוגמה: רמי לוי / שוק" />
+        <div class="modal-footer" style="justify-content: flex-end;">
+          <button class="btn-secondary" onclick="closeModal()">ביטול</button>
+          <button class="btn-primary" onclick="confirmAddStore()">צור חנות</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('newStoreName')?.focus(), 50);
+    }
 
-        <!-- Row 2: Single-Row Compact Icon Action Bar -->
-        <div class="px-2.5 py-2 bg-white flex items-center justify-between gap-1.5 border-b border-slate-100">
-            <!-- Show Selected / View Mode Button (Icon + Compact Label + Count) -->
-            <button id="btn-toggle-show" onclick="toggleShowMode()" aria-label="הצג רשימת קניות" title="הצג רשימה לקנייה"
-                    class="tap-clean flex-1 max-w-[130px] h-10 px-3 rounded-xl font-bold text-sm transition-all shadow-2xs border border-brand bg-white text-brand hover:bg-slate-50 active:scale-95 flex items-center justify-center gap-1.5">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+    function confirmAddStore() {
+      const input = document.getElementById('newStoreName');
+      const name = input ? input.value.trim() : '';
+      if (!name) return;
+
+      const newStore = {
+        id: uid(),
+        name,
+        departments: [
+          {
+            id: uid(),
+            name: 'כללי',
+            color: PASTEL_COLORS[0],
+            products: []
+          }
+        ]
+      };
+      appState.stores.push(newStore);
+      appState.activeStoreId = newStore.id;
+      appState.isCompactView = false;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`החנות "${name}" נוצרה`);
+    }
+
+    function openEditStoreModal(event, storeId) {
+      event.stopPropagation();
+      closeSmartBubble();
+      const store = appState.stores.find(s => s.id === storeId);
+      if (!store) return;
+
+      const canDelete = appState.stores.length > 1;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">עריכת חנות</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <label class="modal-label" for="editStoreName">שם החנות</label>
+        <input id="editStoreName" class="modal-input" type="text" value="${escapeHtml(store.name)}" />
+        <div class="modal-footer">
+          ${canDelete
+            ? `<button class="btn-danger-solid" onclick="deleteStore('${store.id}')">מחק חנות</button>`
+            : `<span></span>`
+          }
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" onclick="closeModal()">ביטול</button>
+            <button class="btn-primary" onclick="confirmEditStore('${store.id}')">שמור</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmEditStore(storeId) {
+      const store = appState.stores.find(s => s.id === storeId);
+      const name = document.getElementById('editStoreName')?.value.trim();
+      if (!store || !name) return;
+      store.name = name;
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function deleteStore(storeId) {
+      if (appState.stores.length <= 1) return;
+      appState.stores = appState.stores.filter(s => s.id !== storeId);
+      if (appState.activeStoreId === storeId) {
+        appState.activeStoreId = appState.stores[0].id;
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('החנות נמחקה');
+    }
+
+    let selectedModalColor = PASTEL_COLORS[0];
+
+    function openAddDeptModal() {
+      closeSmartBubble();
+      const store = getActiveStore();
+      selectedModalColor = PASTEL_COLORS[store.departments.length % PASTEL_COLORS.length];
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">הוספת מחלקה חדשה</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <label class="modal-label" for="newDeptName">שם המחלקה</label>
+        <input id="newDeptName" class="modal-input" type="text" placeholder="לדוגמה: בשר ודגים / ניקיון" />
+        <label class="modal-label">צבע מחלקה</label>
+        <div class="color-grid" id="colorGrid">
+          ${renderColorSwatches(selectedModalColor)}
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end;">
+          <button class="btn-secondary" onclick="closeModal()">ביטול</button>
+          <button class="btn-primary" onclick="confirmAddDept()">הוסף מחלקה</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('newDeptName')?.focus(), 50);
+    }
+
+    function confirmAddDept() {
+      const name = document.getElementById('newDeptName')?.value.trim();
+      if (!name) return;
+      const store = getActiveStore();
+      const newDept = {
+        id: uid(),
+        name,
+        color: selectedModalColor,
+        products: []
+      };
+      store.departments.push(newDept);
+      saveState();
+      closeModal();
+      renderAll();
+      setTimeout(() => scrollToDepartment(newDept.id), 60);
+    }
+
+    function openEditDeptModal(deptId) {
+      closeSmartBubble();
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      if (!dept) return;
+
+      selectedModalColor = dept.color || PASTEL_COLORS[0];
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">עריכת מחלקה</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <label class="modal-label" for="editDeptName">שם המחלקה</label>
+        <input id="editDeptName" class="modal-input" type="text" value="${escapeHtml(dept.name)}" />
+        <label class="modal-label">צבע מחלקה</label>
+        <div class="color-grid" id="colorGrid">
+          ${renderColorSwatches(selectedModalColor)}
+        </div>
+        <div class="modal-footer">
+          <button class="btn-danger-solid" onclick="deleteDepartment('${dept.id}')">מחק מחלקה</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" onclick="closeModal()">ביטול</button>
+            <button class="btn-primary" onclick="confirmEditDept('${dept.id}')">שמור</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderColorSwatches(activeColor) {
+      return PASTEL_COLORS.map(color => `
+        <button type="button"
+                class="color-swatch ${color === activeColor ? 'selected' : ''}"
+                style="background-color: ${color};"
+                onclick="pickSwatchColor('${color}', this)"
+                aria-label="בחר צבע"></button>
+      `).join('');
+    }
+
+    function pickSwatchColor(color, btnEl) {
+      selectedModalColor = color;
+      document.querySelectorAll('#colorGrid .color-swatch').forEach(el => el.classList.remove('selected'));
+      btnEl.classList.add('selected');
+    }
+
+    function confirmEditDept(deptId) {
+      const store = getActiveStore();
+      const dept = store.departments.find(d => d.id === deptId);
+      const name = document.getElementById('editDeptName')?.value.trim();
+      if (!dept || !name) return;
+
+      dept.name = name;
+      dept.color = selectedModalColor;
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function deleteDepartment(deptId) {
+      const store = getActiveStore();
+      store.departments = store.departments.filter(d => d.id !== deptId);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('המחלקה נמחקה');
+    }
+
+    function openResetConfirmModal() {
+      closeSmartBubble();
+      const store = getActiveStore();
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">איפוס בחירות ב"${escapeHtml(store.name)}"</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="margin:0 0 16px; font-size:15px; color:#334155;">
+          האם לנקות את כל הסימונים והכמויות בחנות זו? (רשימת המוצרים והמחלקות תישמר).
+        </p>
+        <div class="modal-footer" style="justify-content: flex-end;">
+          <button class="btn-secondary" onclick="closeModal()">ביטול</button>
+          <button class="btn-danger-solid" onclick="confirmResetStore()">אפס בחירות</button>
+        </div>
+      `);
+    }
+
+    function confirmResetStore() {
+      const store = getActiveStore();
+      store.departments.forEach(dept => {
+        dept.products.forEach(prod => {
+          prod.selected = false;
+          prod.qty = null;
+        });
+      });
+      appState.checkedOffCompactIds = {};
+      appState.isCompactView = false;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('כל הבחירות אופסו');
+    }
+
+    /* =========================================================================
+       7. BACKUP & RESTORE MODAL (openBackupModal)
+       ========================================================================= */
+    function openBackupModal() {
+      closeSmartBubble();
+      const jsonString = JSON.stringify({
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        activeStoreId: appState.activeStoreId,
+        stores: appState.stores
+      }, null, 2);
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">גיבוי ושחזור נתונים</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <p style="margin:0 0 10px; font-size:13px; color:#475569;">
+          העתק את הטקסט כדי לשמור גיבוי או להעביר למכשיר אחר, או הדבק גיבוי קודם ולחץ על <strong>שחזר מהטקסט</strong>.
+        </p>
+        <textarea id="backupTextarea" class="modal-textarea" spellcheck="false">${escapeHtml(jsonString)}</textarea>
+        <div id="backupError" class="error-msg"></div>
+        <div class="modal-footer">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="copyBackupText()">העתק גיבוי</button>
+            <button class="btn-secondary" onclick="downloadBackupFile()">הורד קובץ</button>
+          </div>
+          <button class="btn-primary" onclick="restoreBackupText()">שחזר מהטקסט</button>
+        </div>
+      `);
+    }
+
+    function copyBackupText() {
+      const textarea = document.getElementById('backupTextarea');
+      if (!textarea) return;
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('הגיבוי הועתק ללוח!');
+      } catch (err) {
+        showToast('לא ניתן להעתיק אוטומטית — סמן והעתק ידנית');
+      }
+    }
+
+    function downloadBackupFile() {
+      const textarea = document.getElementById('backupTextarea');
+      if (!textarea) return;
+      const blob = new Blob([textarea.value], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `shopping-list-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('קובץ הגיבוי ירד למכשיר');
+    }
+
+    function restoreBackupText() {
+      const textarea = document.getElementById('backupTextarea');
+      const errorEl = document.getElementById('backupError');
+      if (!textarea || !errorEl) return;
+
+      errorEl.style.display = 'none';
+      const rawText = textarea.value.trim();
+
+      if (!rawText) {
+        errorEl.textContent = 'שגיאה: שדה הטקסט ריק. אנא הדבק גיבוי תקין.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(rawText);
+        const normalized = normalizeStoresData(parsed);
+        if (!normalized || normalized.length === 0) {
+          throw new Error('מבנה נתונים לא תקין');
+        }
+
+        appState.stores = normalized;
+        appState.activeStoreId = (parsed.activeStoreId && normalized.some(s => s.id === parsed.activeStoreId))
+          ? parsed.activeStoreId
+          : normalized[0].id;
+        appState.checkedOffCompactIds = {};
+        appState.isCompactView = false;
+        appState.isSortMode = false;
+
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('הנתונים שוחזרו בהצלחה!');
+      } catch (err) {
+        errorEl.textContent = 'שגיאה: הטקסט שהודבק אינו בפורמט גיבוי תקין (JSON). בדוק שהעתקת את כל הטקסט.';
+        errorEl.style.display = 'block';
+      }
+    }
+
+    /* =========================================================================
+       8. COMPACT VIEW FORMATTING & COPY
+       ========================================================================= */
+    function formatCompactProductLine(prod) {
+      if (!prod.qty) {
+        return prod.name;
+      }
+      if (prod.qty === '+' || prod.qty === '-') {
+        return `${prod.name}${prod.qty}`;
+      }
+      return `${prod.qty} ${prod.name}`;
+    }
+
+    function buildCompactPlainText(store) {
+      const blocks = [];
+      store.departments.forEach(dept => {
+        const selected = dept.products.filter(p => p.selected);
+        if (selected.length > 0) {
+          blocks.push(selected.map(formatCompactProductLine).join('\n'));
+        }
+      });
+      return blocks.join('\n----\n');
+    }
+
+    function copyCompactShoppingList() {
+      const store = getActiveStore();
+      const text = buildCompactPlainText(store);
+      if (!text) {
+        showToast('הרשימה ריקה');
+        return;
+      }
+
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('הרשימה הועתקה ללוח!');
+      } catch (err) {
+        showToast('שגיאה בהעתקה');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function toggleCompactCheckOff(prodId) {
+      appState.checkedOffCompactIds[prodId] = !appState.checkedOffCompactIds[prodId];
+      renderMainContent();
+    }
+
+    /* =========================================================================
+       9. MODAL & TOAST HELPERS
+       ========================================================================= */
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const box = document.getElementById('modalBox');
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === 'modalBackdrop') {
+        closeModal();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       10. RENDERING PIPELINE
+       ========================================================================= */
+    function renderAll() {
+      renderStoresBar();
+      renderTopBarState();
+      renderDeptsBar();
+      renderMainContent();
+    }
+
+    function renderStoresBar() {
+      const container = document.getElementById('storesBar');
+      const activeId = getActiveStore().id;
+
+      let html = appState.stores.map(store => {
+        const isActive = store.id === activeId;
+        return `
+          <div class="store-tab ${isActive ? 'active' : ''}"
+               role="tab"
+               aria-selected="${isActive}"
+               onclick="switchStore('${store.id}')">
+            <span>${escapeHtml(store.name)}</span>
+            ${isActive ? `<button class="store-edit-btn" onclick="openEditStoreModal(event, '${store.id}')" title="ערוך חנות" aria-label="ערוך חנות">✎</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      html += `<button class="store-add-btn" onclick="openAddStoreModal()" title="הוסף חנות" aria-label="הוסף חנות">+</button>`;
+      container.innerHTML = html;
+    }
+
+    function renderTopBarState() {
+      const store = getActiveStore();
+      let totalSelected = 0;
+      store.departments.forEach(d => {
+        d.products.forEach(p => {
+          if (p.selected) totalSelected++;
+        });
+      });
+
+      const btnShow = document.getElementById('btnShowMode');
+      const btnShowLabel = document.getElementById('btnShowLabel');
+      const badge = document.getElementById('selectedCountBadge');
+      const btnSort = document.getElementById('btnSortMode');
+
+      badge.textContent = totalSelected;
+
+      if (appState.isCompactView) {
+        btnShow.classList.add('active');
+        btnShowLabel.textContent = 'חזור לרשימה';
+      } else {
+        btnShow.classList.remove('active');
+        btnShowLabel.textContent = 'הצג';
+      }
+
+      if (appState.isSortMode) {
+        btnSort.classList.add('active-dark');
+      } else {
+        btnSort.classList.remove('active-dark');
+      }
+    }
+
+    function renderDeptsBar() {
+      const bar = document.getElementById('deptsBar');
+      if (appState.isCompactView) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      const store = getActiveStore();
+      let html = store.departments.map(dept => {
+        const count = dept.products.filter(p => p.selected).length;
+        return `
+          <button class="dept-pill"
+                  style="background-color: ${dept.color || '#f1f5f9'};"
+                  onclick="scrollToDepartment('${dept.id}')">
+            <span>${escapeHtml(dept.name)}</span>
+            ${count > 0 ? `<span class="dept-pill-count">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      html += `<button class="btn-add-dept-pill" onclick="openAddDeptModal()">+ מחלקה</button>`;
+      bar.innerHTML = html;
+    }
+
+    function renderMainContent() {
+      const main = document.getElementById('mainContainer');
+      const store = getActiveStore();
+
+      // A. COMPACT SHOPPING VIEW ("הצג")
+      if (appState.isCompactView) {
+        const nonEmptyDepts = store.departments
+          .map(d => ({
+            id: d.id,
+            items: d.products.filter(p => p.selected)
+          }))
+          .filter(d => d.items.length > 0);
+
+        if (nonEmptyDepts.length === 0) {
+          main.innerHTML = `
+            <div class="empty-state">
+              <h3>אין פריטים נבחרים ברשימה</h3>
+              <p style="margin:0 0 14px; font-size:14px;">לחץ על "חזור לרשימה" ובחר את המוצרים שברצונך לקנות.</p>
+              <button class="btn-primary" onclick="toggleShowMode()">חזור לרשימה</button>
+            </div>
+          `;
+          return;
+        }
+
+        const sectionsHtml = nonEmptyDepts.map(group => {
+          return group.items.map(prod => {
+            const lineText = formatCompactProductLine(prod);
+            const isCheckedOff = Boolean(appState.checkedOffCompactIds[prod.id]);
+            return `
+              <div class="compact-item ${isCheckedOff ? 'checked-off' : ''}"
+                   onclick="toggleCompactCheckOff('${prod.id}')">
+                ${escapeHtml(lineText)}
+              </div>
+            `;
+          }).join('');
+        }).join('<div class="compact-divider">----</div>');
+
+        main.innerHTML = `
+          <div class="compact-view-card">
+            <div class="compact-toolbar">
+              <span class="compact-hint">לחיצה על פריט מסמנת שנאסף לעגלה</span>
+              <button class="btn-copy-list" onclick="copyCompactShoppingList()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                 </svg>
-                <span id="label-toggle-show" class="truncate">הצג</span>
-                <span id="badge-selected-count" class="bg-brand text-white text-xs font-extrabold px-1.5 py-0.2 rounded-full leading-tight">0</span>
-            </button>
-
-            <!-- Icon-only Action Group: Reset, Sort Mode, Backup -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Reset Store Selections Icon Button -->
-                <button id="btn-reset" onclick="confirmResetStore()" aria-label="איפוס בחירות" title="איפוס בחירות בחנות"
-                        class="tap-clean w-10 h-10 rounded-xl text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all active:scale-95 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                </button>
-
-                <!-- Reorder / Sort Mode Icon Button -->
-                <button id="btn-edit-mode" onclick="toggleEditMode()" aria-label="סידור מחלקות ומוצרים" title="סידור מחלקות ומוצרים"
-                        class="tap-clean w-10 h-10 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
-                    </svg>
-                </button>
-
-                <!-- Backup / Export / Import Icon Button -->
-                <button onclick="openBackupModal()" aria-label="גיבוי ושחזור" title="גיבוי ושחזור נתונים"
-                        class="tap-clean w-10 h-10 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
-                    </svg>
-                </button>
+                <span>העתק רשימה</span>
+              </button>
             </div>
-        </div>
+            <div>${sectionsHtml}</div>
+          </div>
+        `;
+        return;
+      }
 
-        <!-- Mobile Only: Horizontal Scrollable Department Pills (Hidden in Compact View Mode) -->
-        <div id="mobile-depts-bar" class="md:hidden bg-slate-50 px-2.5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-200">
-            <!-- Mobile department pills injected here -->
-        </div>
-    </header>
+      // B. EMPTY STORE CHECK
+      if (store.departments.length === 0) {
+        main.innerHTML = `
+          <div class="empty-state">
+            <h3>אין עדיין מחלקות בחנות זו</h3>
+            <p style="margin:0 0 14px; font-size:14px;">הוסף מחלקה ראשונה לפי סדר ההליכה שלך בסופר.</p>
+            <button class="btn-primary" onclick="openAddDeptModal()">+ הוסף מחלקה</button>
+          </div>
+        `;
+        return;
+      }
 
-    <!-- Main Layout Container: Desktop Right Sidebar + Main Content Area -->
-    <div class="flex-1 flex flex-col md:flex-row max-w-6xl w-full mx-auto">
-        
-        <!-- Desktop Right Sidebar: Departments Vertical Tabs -->
-        <aside id="desktop-depts-sidebar" class="hidden md:flex md:flex-col md:w-64 lg:w-72 shrink-0 bg-white border-l border-slate-200 p-3 gap-2 sticky top-[108px] h-[calc(100vh-108px)] overflow-y-auto">
-            <div class="flex items-center justify-between px-1 pb-1 border-b border-slate-100">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">מחלקות בחנות</span>
-                <button onclick="addDepartment()" class="text-xs font-bold text-brand hover:underline flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-slate-100">
-                    <span>+ מחלקה</span>
-                </button>
+      // C. SORT MODE OR NORMAL SELECTION MODE
+      main.innerHTML = store.departments.map((dept, deptIdx) => {
+        const selectedCount = dept.products.filter(p => p.selected).length;
+
+        // Department Header
+        const headerHtml = `
+          <div class="dept-header" style="background-color: ${dept.color || '#e2e8f0'};">
+            <div class="dept-title-wrap">
+              <h2 class="dept-title">${escapeHtml(dept.name)}</h2>
+              ${!appState.isSortMode && selectedCount > 0 ? `<span class="dept-badge">${selectedCount}</span>` : ''}
             </div>
-            <div id="desktop-depts-list" class="flex flex-col gap-2">
-                <!-- Desktop department tabs injected here -->
+            <div class="dept-actions">
+              ${appState.isSortMode ? `
+                <button class="dept-mini-btn" onclick="moveDepartment(${deptIdx}, -1)" ${deptIdx === 0 ? 'disabled' : ''} title="הזז מחלקה למעלה">▲</button>
+                <button class="dept-mini-btn" onclick="moveDepartment(${deptIdx}, 1)" ${deptIdx === store.departments.length - 1 ? 'disabled' : ''} title="הזז מחלקה למטה">▼</button>
+              ` : `
+                <button class="dept-mini-btn" onclick="openEditDeptModal('${dept.id}')" title="ערוך מחלקה">✎</button>
+              `}
             </div>
-        </aside>
+          </div>
+        `;
 
-        <!-- Main Content Area: Departments & Products -->
-        <main id="main-content" class="flex-1 p-3 sm:p-5 pb-28 space-y-5">
-            <!-- Departments and their product lists injected here -->
-        </main>
-    <!-- Floating Popover Bubble for 1, 2, 3, 4 (Row 1) and +, -, DEL (Row 2) -->
-    <div id="quantity-popover" class="hidden fixed z-50 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 animate-pop" role="dialog" aria-label="בחירת כמות">
-        <div class="grid grid-cols-4 gap-1.5 w-56" dir="ltr">
-            <!-- Row 1: 1, 2, 3, 4 -->
-            <button onclick="applyPopoverValue('1')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">1</button>
-            <button onclick="applyPopoverValue('2')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">2</button>
-            <button onclick="applyPopoverValue('3')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">3</button>
-            <button onclick="applyPopoverValue('4')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-bold text-lg text-slate-800 transition-colors active:scale-95">4</button>
-            <!-- Row 2: +, -, DEL -->
-            <button onclick="applyPopoverValue('+')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-extrabold text-xl text-slate-800 transition-colors active:scale-95">+</button>
-            <button onclick="applyPopoverValue('-')" class="tap-clean h-12 rounded-xl bg-slate-100 hover:bg-brand hover:text-white font-extrabold text-xl text-slate-800 transition-colors active:scale-95">-</button>
-            <button onclick="requestDeleteFromPopover()" class="tap-clean col-span-2 h-12 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold text-sm tracking-wide transition-colors active:scale-95">DEL</button>
-        </div>
-    </div>
-
-    <!-- Custom Modal Dialog (Replaces native alert/confirm/prompt cleanly) -->
-    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-pop">
-            <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
-            <p id="modal-message" class="text-sm text-slate-600 hidden"></p>
-            <div id="modal-input-wrapper" class="hidden">
-                <input id="modal-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-base font-medium" />
+        // Products inside Department
+        let productsHtml = '';
+        if (appState.isSortMode) {
+          // Clean Sort Mode: ONLY full product name + Up/Down arrows
+          productsHtml = dept.products.map((prod, prodIdx) => `
+            <div id="sort_prod_${prod.id}" class="sort-row">
+              <span class="sort-name">${escapeHtml(prod.name)}</span>
+              <div class="sort-arrows">
+                <button class="arrow-btn" onclick="moveProduct('${dept.id}', ${prodIdx}, -1)" ${prodIdx === 0 ? 'disabled' : ''} aria-label="הזז למעלה">▲</button>
+                <button class="arrow-btn" onclick="moveProduct('${dept.id}', ${prodIdx}, 1)" ${prodIdx === dept.products.length - 1 ? 'disabled' : ''} aria-label="הזז למטה">▼</button>
+              </div>
             </div>
-            <div id="modal-color-wrapper" class="hidden space-y-2">
-                <span class="text-xs font-semibold text-slate-500 block">צבע רקע למחלקה:</span>
-                <div id="modal-color-swatches" class="flex flex-wrap gap-2"></div>
+          `).join('');
+        } else {
+          // Normal Mode: Full-Row Highlight + Smart Bubble trigger (no 'X')
+          productsHtml = dept.products.map(prod => `
+            <div class="product-row ${prod.selected ? 'selected' : ''}"
+                 onclick="toggleProductSelect('${dept.id}', '${prod.id}')">
+              <div class="product-main">
+                <span class="product-name">${escapeHtml(prod.name)}</span>
+                ${prod.selected && prod.qty ? `<span class="qty-badge">${escapeHtml(prod.qty)}</span>` : ''}
+              </div>
+              <button class="bubble-trigger"
+                      onclick="openSmartBubble(event, '${dept.id}', '${prod.id}')"
+                      aria-label="אפשרויות כמות ומחיקה">▾</button>
             </div>
-            <div id="modal-backup-wrapper" class="hidden space-y-3">
-                <textarea id="modal-backup-text" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 text-slate-700 outline-none focus:border-brand" dir="ltr"></textarea>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="copyBackupToClipboard()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">העתק גיבוי</button>
-                    <button onclick="importBackupFromText()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">שחזר מהטקסט</button>
-                </div>
+          `).join('');
+
+          // Quick Add Product input at bottom of department
+          productsHtml += `
+            <form class="quick-add-row" onsubmit="event.preventDefault(); addProductInline('${dept.id}', this.querySelector('input'));">
+              <input class="quick-add-input" type="text" placeholder="+ הוסף מוצר למחלקה..." />
+              <button class="quick-add-btn" type="submit">הוסף</button>
+            </form>
+          `;
+        }
+
+        return `
+          <section id="dept_${dept.id}" class="dept-card">
+            ${headerHtml}
+            <div class="products-list">
+              ${productsHtml}
             </div>
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button id="modal-btn-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">ביטול</button>
-                <button id="modal-btn-confirm" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs">אישור</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-opacity"></div>
-
-    <script>
-        /**
-         * Curated Pastel Department Color Palette
-         * Soft, pleasant, high-contrast tints for clear visual separation between supermarket aisles
-         */
-        const DEPT_PALETTE = [
-            { id: 'mint',    name: 'ירקרק מנטה',   bg: '#ECFDF5', border: '#A7F3D0', pill: '#D1FAE5', text: '#065F46' },
-            { id: 'sky',     name: 'תכלת בהיר',    bg: '#F0F9FF', border: '#BAE6FD', pill: '#E0F2FE', text: '#075985' },
-            { id: 'amber',   name: 'צהוב חמים',    bg: '#FFFBEB', border: '#FDE68A', pill: '#FEF3C7', text: '#92400E' },
-            { id: 'rose',    name: 'ורדרד עדין',   bg: '#FFF1F2', border: '#FECDD3', pill: '#FFE4E6', text: '#9F1239' },
-            { id: 'violet',  name: 'סגלגל רך',     bg: '#F5F3FF', border: '#DDD6FE', pill: '#EDE9FE', text: '#5B21B6' },
-            { id: 'orange',  name: 'אפרסק',        bg: '#FFF7ED', border: '#FED7AA', pill: '#FFEDD5', text: '#9A3412' },
-            { id: 'teal',    name: 'טורקיז עדין',  bg: '#F0FDFA', border: '#99F6E4', pill: '#CCFBF1', text: '#115E59' },
-            { id: 'lime',    name: 'ליים בהיר',    bg: '#F7FEE7', border: '#D9F99D', pill: '#ECFCCB', text: '#3F6212' },
-            { id: 'indigo',  name: 'כחול אפרפר',   bg: '#EEF2FF', border: '#C7D2FE', pill: '#E0E7FF', text: '#3730A3' },
-            { id: 'stone',   name: 'בז׳ ניטרלי',   bg: '#FAFAF9', border: '#E7E5E4', pill: '#F5F5F4', text: '#44403C' }
-        ];
-
-        const STORAGE_KEY = 'smart_shopping_list_v1';
-
-        // Application State
-        let appState = {
-            stores: [],
-            activeStoreId: null,
-            activeDeptId: null,
-            showOnlySelected: false,
-            editMode: false
-        };
-
-        // Active Popover Tracking
-        let activePopover = {
-            deptId: null,
-            itemId: null
-        };
-
-        /**
-         * Generate unique ID
-         */
-        function uid() {
-            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
-        }
-
-        /**
-         * Get color object by ID with fallback
-         */
-        function getDeptColor(colorId) {
-            return DEPT_PALETTE.find(c => c.id === colorId) || DEPT_PALETTE[0];
-        }
-
-        /**
-         * Initialize state from localStorage or create helpful starter store
-         */
-        function initApp() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (parsed && Array.isArray(parsed.stores) && parsed.stores.length > 0) {
-                        appState.stores = parsed.stores;
-                        appState.activeStoreId = parsed.activeStoreId || parsed.stores[0].id;
-                        const activeStore = getActiveStore();
-                        appState.activeDeptId = (activeStore && activeStore.departments.length > 0)
-                            ? activeStore.departments[0].id
-                            : null;
-                        renderAll();
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.error('Failed to load state:', e);
-            }
-
-            // Default Initial Sample Data (as described in user specification)
-            const storeId = uid();
-            const deptVegId = uid();
-            const deptFruitId = uid();
-            const deptDairyId = uid();
-
-            appState.stores = [
-                {
-                    id: storeId,
-                    name: 'חנות 1',
-                    departments: [
-                        {
-                            id: deptVegId,
-                            name: 'ירקות',
-                            colorId: 'mint',
-                            items: [
-                                { id: uid(), name: 'מלפפון', status: 'X' },
-                                { id: uid(), name: 'עגבניה', status: '-' },
-                                { id: uid(), name: 'פלפל', status: 'X' },
-                                { id: uid(), name: 'בצל לבן', status: '+' }
-                            ]
-                        },
-                        {
-                            id: deptFruitId,
-                            name: 'פירות',
-                            colorId: 'amber',
-                            items: [
-                                { id: uid(), name: 'תפוח עץ', status: '' },
-                                { id: uid(), name: 'בננה', status: '' }
-                            ]
-                        },
-                        {
-                            id: deptDairyId,
-                            name: 'מוצרי חלב',
-                            colorId: 'sky',
-                            items: [
-                                { id: uid(), name: 'חלב', status: '2' },
-                                { id: uid(), name: 'גבינה לבנה', status: '' },
-                                { id: uid(), name: 'קוטג׳', status: '' }
-                            ]
-                        }
-                    ]
-                }
-            ];
-            appState.activeStoreId = storeId;
-            appState.activeDeptId = deptVegId;
-            saveState();
-            renderAll();
-        }
-
-        /**
-         * Persist state to localStorage
-         */
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    stores: appState.stores,
-                    activeStoreId: appState.activeStoreId
-                }));
-            } catch (e) {
-                console.error('Failed to save state:', e);
-            }
-        }
-
-        /**
-         * Helpers to get current store & department
-         */
-        function getActiveStore() {
-            return appState.stores.find(s => s.id === appState.activeStoreId) || appState.stores[0] || null;
-        }
-
-        function getNextDefaultName(existingNames, prefix) {
-            let counter = 1;
-            while (existingNames.includes(`${prefix} ${counter}`)) {
-                counter++;
-            }
-            return `${prefix} ${counter}`;
-        }
-
-        /* =========================================================
-           STORE OPERATIONS
-           ========================================================= */
-
-        function selectStore(storeId) {
-            closePopover();
-            appState.activeStoreId = storeId;
-            const store = getActiveStore();
-            appState.activeDeptId = (store && store.departments.length > 0) ? store.departments[0].id : null;
-            saveState();
-            renderAll();
-        }
-
-        function addStore() {
-            closePopover();
-            const defaultName = getNextDefaultName(appState.stores.map(s => s.name), 'חנות');
-            openPromptModal({
-                title: 'הוספת חנות חדשה',
-                initialValue: defaultName,
-                placeholder: 'שם החנות...',
-                onConfirm: (val) => {
-                    const name = val.trim() || defaultName;
-                    const newStoreId = uid();
-                    const firstDeptId = uid();
-                    appState.stores.push({
-                        id: newStoreId,
-                        name,
-                        departments: [
-                            {
-                                id: firstDeptId,
-                                name: 'מחלקה 1',
-                                colorId: DEPT_PALETTE[0].id,
-                                items: []
-                            }
-                        ]
-                    });
-                    appState.activeStoreId = newStoreId;
-                    appState.activeDeptId = firstDeptId;
-                    appState.showOnlySelected = false;
-                    saveState();
-                    renderAll();
-                    showToast(`נוספה "${name}"`);
-                }
-            });
-        }
-
-        function renameStore(storeId) {
-            const store = appState.stores.find(s => s.id === storeId);
-            if (!store) return;
-            openPromptModal({
-                title: 'שינוי שם חנות',
-                initialValue: store.name,
-                onConfirm: (val) => {
-                    if (val.trim()) {
-                        store.name = val.trim();
-                        saveState();
-                        renderAll();
-                    }
-                }
-            });
-        }
-
-        function deleteStore(storeId) {
-            if (appState.stores.length <= 1) {
-                showToast('חייבת להישאר לפחות חנות אחת');
-                return;
-            }
-            const store = appState.stores.find(s => s.id === storeId);
-            if (!store) return;
-            openConfirmModal({
-                title: `מחיקת "${store.name}"`,
-                message: 'האם למחוק את החנות וכל המחלקות והמוצרים שבה?',
-                confirmText: 'מחק חנות',
-                danger: true,
-                onConfirm: () => {
-                    appState.stores = appState.stores.filter(s => s.id !== storeId);
-                    if (appState.activeStoreId === storeId) {
-                        appState.activeStoreId = appState.stores[0].id;
-                        const nextStore = getActiveStore();
-                        appState.activeDeptId = nextStore.departments[0]?.id || null;
-                    }
-                    saveState();
-                    renderAll();
-                    showToast('החנות נמחקה');
-                }
-            });
-        }
-
-        /* =========================================================
-           DEPARTMENT OPERATIONS
-           ========================================================= */
-
-        function addDepartment() {
-            const store = getActiveStore();
-            if (!store) return;
-            closePopover();
-
-            const defaultName = getNextDefaultName(store.departments.map(d => d.name), 'מחלקה');
-            const nextColor = DEPT_PALETTE[store.departments.length % DEPT_PALETTE.length];
-
-            openPromptModal({
-                title: 'הוספת מחלקה חדשה',
-                initialValue: defaultName,
-                selectedColorId: nextColor.id,
-                showColors: true,
-                onConfirm: (val, chosenColorId) => {
-                    const name = val.trim() || defaultName;
-                    const newDeptId = uid();
-                    store.departments.push({
-                        id: newDeptId,
-                        name,
-                        colorId: chosenColorId || nextColor.id,
-                        items: []
-                    });
-                    appState.activeDeptId = newDeptId;
-                    saveState();
-                    renderAll();
-                    scrollToDepartment(newDeptId);
-                }
-            });
-        }
-
-        function editDepartment(deptId) {
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            if (!dept) return;
-
-            openPromptModal({
-                title: 'עריכת מחלקה',
-                initialValue: dept.name,
-                selectedColorId: dept.colorId,
-                showColors: true,
-                onConfirm: (val, chosenColorId) => {
-                    if (val.trim()) dept.name = val.trim();
-                    if (chosenColorId) dept.colorId = chosenColorId;
-                    saveState();
-                    renderAll();
-                }
-            });
-        }
-
-        function deleteDepartment(deptId) {
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            if (!dept) return;
-
-            openConfirmModal({
-                title: `מחיקת מחלקת "${dept.name}"`,
-                message: 'האם למחוק מחלקה זו ואת כל המוצרים שבתוכה?',
-                confirmText: 'מחק מחלקה',
-                danger: true,
-                onConfirm: () => {
-                    store.departments = store.departments.filter(d => d.id !== deptId);
-                    if (appState.activeDeptId === deptId) {
-                        appState.activeDeptId = store.departments[0]?.id || null;
-                    }
-                    saveState();
-                    renderAll();
-                    showToast('המחלקה נמחקה');
-                }
-            });
-        }
-
-        function moveDepartment(deptId, direction) {
-            const store = getActiveStore();
-            if (!store) return;
-            const idx = store.departments.findIndex(d => d.id === deptId);
-            if (idx === -1) return;
-            const newIdx = idx + direction;
-            if (newIdx < 0 || newIdx >= store.departments.length) return;
-
-            const temp = store.departments[idx];
-            store.departments[idx] = store.departments[newIdx];
-            store.departments[newIdx] = temp;
-
-            saveState();
-            renderAll();
-        }
-
-        function scrollToDepartment(deptId) {
-            appState.activeDeptId = deptId;
-            renderDepartmentsNav();
-            const el = document.getElementById(`dept-card-${deptId}`);
-            if (el) {
-                const headerOffset = 145;
-                const elementPosition = el.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-                window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-            }
-        }
-
-        /* =========================================================
-           PRODUCT / ITEM OPERATIONS
-           ========================================================= */
-
-        function addProduct(deptId, inputEl) {
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            if (!dept) return;
-
-            const rawVal = inputEl ? inputEl.value.trim() : '';
-            const defaultName = getNextDefaultName(dept.items.map(i => i.name), 'מוצר');
-            const name = rawVal || defaultName;
-
-            dept.items.push({
-                id: uid(),
-                name,
-                status: ''
-            });
-
-            if (inputEl) inputEl.value = '';
-            saveState();
-            renderAll();
-        }
-
-        /**
-         * Row-Wide Highlight Toggle:
-         * - If currently unselected ('') -> sets 'X' (standard selection -> row highlight)
-         * - If currently highlighted ('X' or any quantity '+', '-', '1'-'4') -> clears back to ''
-         */
-        function togglePrimaryStatus(deptId, itemId) {
-            closePopover();
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            const item = dept?.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            item.status = item.status === '' ? 'X' : '';
-            saveState();
-            renderAll();
-        }
-        function moveProduct(deptId, itemId, direction, btnEl) {
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            if (!dept) return;
-
-            const idx = dept.items.findIndex(i => i.id === itemId);
-            if (idx === -1) return;
-            const newIdx = idx + direction;
-            if (newIdx < 0 || newIdx >= dept.items.length) return;
-
-            // Measure vertical position before DOM re-render so we can keep the user's thumb anchored
-            const rowEl = document.getElementById(`product-row-${itemId}`);
-            const beforeTop = rowEl ? rowEl.getBoundingClientRect().top : null;
-
-            const temp = dept.items[idx];
-            dept.items[idx] = dept.items[newIdx];
-            dept.items[newIdx] = temp;
-
-            saveState();
-            renderAll();
-
-            // Adjust window scroll by the exact row displacement so the arrow button stays right under the finger
-            if (beforeTop !== null) {
-                const updatedRowEl = document.getElementById(`product-row-${itemId}`);
-                if (updatedRowEl) {
-                    const afterTop = updatedRowEl.getBoundingClientRect().top;
-                    const deltaY = afterTop - beforeTop;
-                    if (deltaY !== 0) {
-                        window.scrollBy({ top: deltaY, behavior: 'instant' });
-                    }
-                }
-            }
-        }
-
-        /**
-         * Format item for Compact View Mode & Clipboard Copy:
-         * - 'X' -> "מלפפון"
-         * - '+' or '-' -> "עגבניה-" / "פלפל+"
-         * - '1'..'4' -> "2 חלב"
-         */
-        function formatCompactItemText(item) {
-            if (!item.status || item.status === 'X') {
-                return item.name;
-            }
-            if (item.status === '+' || item.status === '-') {
-                return `${item.name}${item.status}`;
-            }
-            return `${item.status} ${item.name}`;
-        }
-
-        /**
-         * Copy the clean compact shopping list to clipboard
-         */
-        function copyCompactListToClipboard() {
-            const store = getActiveStore();
-            if (!store) return;
-
-            const sections = store.departments
-                .map(dept => dept.items.filter(i => i.status !== '').map(formatCompactItemText))
-                .filter(lines => lines.length > 0)
-                .map(lines => lines.join('\n'));
-
-            if (sections.length === 0) {
-                showToast('הרשימה ריקה');
-                return;
-            }
-
-            const text = sections.join('\n----\n');
-            const tempArea = document.createElement('textarea');
-            tempArea.value = text;
-            tempArea.style.position = 'fixed';
-            tempArea.style.opacity = '0';
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempArea);
-            showToast('רשימת הקניות הועתקה');
-        }
-
-            activePopover = { deptId, itemId };
-            const rect = event.currentTarget.getBoundingClientRect();
-            popover.classList.remove('hidden');
-
-            const popWidth = 240;
-            const popHeight = 122;
-
-            // Position neatly below/beside the button within viewport bounds
-            let left = rect.left;
-            if (left + popWidth > window.innerWidth - 12) {
-                left = window.innerWidth - popWidth - 12;
-            }
-            if (left < 12) left = 12;
-
-            let top = rect.bottom + 6;
-            if (top + popHeight > window.innerHeight - 12) {
-                top = rect.top - popHeight - 6;
-            }
-
-            popover.style.left = `${left}px`;
-            popover.style.top = `${top}px`;
-        }
-
-        function closePopover() {
-            const popover = document.getElementById('quantity-popover');
-            if (popover) popover.classList.add('hidden');
-            activePopover = { deptId: null, itemId: null };
-        }
-
-        function applyPopoverValue(val) {
-            const { deptId, itemId } = activePopover;
-            if (!deptId || !itemId) return;
-
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            const item = dept?.items.find(i => i.id === itemId);
-            if (item) {
-                item.status = val;
-                saveState();
-                renderAll();
-            }
-            closePopover();
-        }
-
-        function requestDeleteFromPopover() {
-            const { deptId, itemId } = activePopover;
-            closePopover();
-            if (!deptId || !itemId) return;
-
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            const item = dept?.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            openConfirmModal({
-                title: 'מחיקת מוצר',
-                message: `האם למחוק לצמיתות את "${item.name}" מהמחלקה?`,
-                confirmText: 'מחק מוצר',
-                danger: true,
-                onConfirm: () => {
-                    dept.items = dept.items.filter(i => i.id !== itemId);
-                    saveState();
-                    renderAll();
-                    showToast(`"${item.name}" נמחק`);
-                }
-            });
-        }
-
-        function renameProduct(deptId, itemId) {
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            const item = dept?.items.find(i => i.id === itemId);
-            if (!item) return;
-
-            openPromptModal({
-                title: 'עריכת שם מוצר',
-                initialValue: item.name,
-                onConfirm: (val) => {
-                    if (val.trim()) {
-                        item.name = val.trim();
-                        saveState();
-                        renderAll();
-                    }
-                }
-            });
-        }
-
-        function moveProduct(deptId, itemId, direction) {
-            const store = getActiveStore();
-            const dept = store?.departments.find(d => d.id === deptId);
-            if (!dept) return;
-
-            const idx = dept.items.findIndex(i => i.id === itemId);
-            if (idx === -1) return;
-            const newIdx = idx + direction;
-            if (newIdx < 0 || newIdx >= dept.items.length) return;
-
-            const temp = dept.items[idx];
-            dept.items[idx] = dept.items[newIdx];
-            dept.items[newIdx] = temp;
-
-            saveState();
-            renderAll();
-        }
-
-        /* =========================================================
-           GLOBAL MODES: SHOW SELECTED & RESET
-           ========================================================= */
-
-        function toggleShowMode() {
-            closePopover();
-            appState.showOnlySelected = !appState.showOnlySelected;
-            if (appState.showOnlySelected) {
-                appState.editMode = false; // Exit reorder mode when viewing shopping list
-            }
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function toggleEditMode() {
-            closePopover();
-            appState.editMode = !appState.editMode;
-            if (appState.editMode) {
-                appState.showOnlySelected = false; // Show all items while organizing
-            }
-            renderAll();
-        }
-
-        function confirmResetStore() {
-            closePopover();
-            const store = getActiveStore();
-            if (!store) return;
-
-            openConfirmModal({
-                title: `איפוס בחירות ב"${store.name}"`,
-                message: 'פעולה זו תנקה את כל הסימונים (X, +, -, מספרים) ותציג את הרשימה המלאה של כל המוצרים.',
-                confirmText: 'אפס הכל',
-                danger: true,
-                onConfirm: () => {
-                    store.departments.forEach(dept => {
-                        dept.items.forEach(item => {
-                            item.status = '';
-                        });
-                    });
-                    appState.showOnlySelected = false;
-                    saveState();
-                    renderAll();
-                    showToast('כל הבחירות אופסו');
-                }
-            });
-        }
-
-        /* =========================================================
-           RENDERING
-           ========================================================= */
-
-        function renderAll() {
-            renderStoresBar();
-            renderActionBar();
-            renderDepartmentsNav();
-            renderMainContent();
-        }
-
-        function renderStoresBar() {
-            const bar = document.getElementById('stores-bar');
-            const activeStore = getActiveStore();
-
-            let html = appState.stores.map(store => {
-                const isActive = activeStore && store.id === activeStore.id;
-                return `
-                    <div role="tab" aria-selected="${isActive}" onclick="selectStore('${store.id}')"
-                         class="tap-clean group cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-t-xl font-bold text-sm sm:text-base whitespace-nowrap transition-all ${
-                            isActive
-                                ? 'bg-white text-brand shadow-xs'
-                                : 'bg-brand-light/60 text-white/90 hover:bg-brand-light'
-                         }">
-                        <span>${escapeHtml(store.name)}</span>
-                        ${isActive ? `
-                            <button onclick="event.stopPropagation(); renameStore('${store.id}')" class="p-1 rounded-md hover:bg-slate-100 text-slate-500 hover:text-brand" title="שנה שם חנות">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                            </button>
-                            ${appState.stores.length > 1 ? `
-                                <button onclick="event.stopPropagation(); deleteStore('${store.id}')" class="p-1 rounded-md hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="מחק חנות">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                </button>
-                            ` : ''}
-                        ` : ''}
-                    </div>
-                `;
-            }).join('');
-
-            // Add '+' Button to create a new store
-            html += `
-                <button onclick="addStore()" class="tap-clean flex items-center justify-center w-10 h-10 mb-0.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xl shrink-0 transition-colors active:scale-95" title="הוסף חנות חדשה" aria-label="הוסף חנות חדשה">+</button>
-            `;
-
-            bar.innerHTML = html;
-        }
-
-        function renderActionBar() {
-            const store = getActiveStore();
-            let selectedCount = 0;
-            if (store) {
-                store.departments.forEach(d => {
-                    d.items.forEach(i => {
-                        if (i.status !== '') selectedCount++;
-                    });
-                });
-            }
-
-            const btnShow = document.getElementById('btn-toggle-show');
-            const labelShow = document.getElementById('label-toggle-show');
-            const badgeCount = document.getElementById('badge-selected-count');
-
-            badgeCount.textContent = selectedCount;
-
-            if (appState.showOnlySelected) {
-                btnShow.className = 'tap-clean flex-1 max-w-[130px] h-10 px-3 rounded-xl font-bold text-sm transition-all shadow-2xs border border-brand bg-brand text-white active:scale-95 flex items-center justify-center gap-1.5';
-                labelShow.textContent = 'הכל';
-                badgeCount.className = 'bg-white text-brand text-xs font-extrabold px-1.5 py-0.2 rounded-full leading-tight';
-            } else {
-                btnShow.className = 'tap-clean flex-1 max-w-[130px] h-10 px-3 rounded-xl font-bold text-sm transition-all shadow-2xs border border-brand bg-white text-brand hover:bg-slate-50 active:scale-95 flex items-center justify-center gap-1.5';
-                labelShow.textContent = 'הצג';
-                badgeCount.className = 'bg-brand text-white text-xs font-extrabold px-1.5 py-0.2 rounded-full leading-tight';
-            }
-
-            const btnEdit = document.getElementById('btn-edit-mode');
-            if (appState.editMode) {
-                btnEdit.className = 'tap-clean w-10 h-10 rounded-xl text-white bg-slate-800 border border-slate-800 transition-all active:scale-95 flex items-center justify-center shadow-2xs';
-                btnEdit.title = 'סיום סידור';
-            } else {
-                btnEdit.className = 'tap-clean w-10 h-10 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95 flex items-center justify-center';
-                btnEdit.title = 'סידור מחלקות ומוצרים';
-            }
-        }
-
-        function renderDepartmentsNav() {
-            const store = getActiveStore();
-            const mobileBar = document.getElementById('mobile-depts-bar');
-            const desktopList = document.getElementById('desktop-depts-list');
-
-            if (!store || appState.showOnlySelected) {
-                mobileBar.classList.add('hidden');
-                if (appState.showOnlySelected) {
-                    desktopList.innerHTML = `<p class="text-xs text-slate-400 px-2 py-3">מצב תצוגת קנייה קומפקטית פעיל</p>`;
-                } else {
-                    desktopList.innerHTML = '';
-                }
-                return;
-            }
-
-            mobileBar.classList.remove('hidden');
-
-            // Mobile Horizontal Pills
-            let mobileHtml = store.departments.map(dept => {
-                const color = getDeptColor(dept.colorId);
-                const isActive = appState.activeDeptId === dept.id;
-                const selCount = dept.items.filter(i => i.status !== '').length;
-                return `
-                    <button onclick="scrollToDepartment('${dept.id}')"
-                            style="background-color: ${color.pill}; border-color: ${isActive ? color.text : color.border}; color: ${color.text};"
-                            class="tap-clean shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold border-2 transition-all flex items-center gap-1.5 ${isActive ? 'shadow-xs scale-[1.02]' : 'opacity-90'}">
-                        <span>${escapeHtml(dept.name)}</span>
-                        ${selCount > 0 ? `<span class="text-xs px-1.5 py-0.2 rounded-full bg-white/80 font-extrabold">${selCount}</span>` : ''}
-                    </button>
-                `;
-            }).join('');
-
-            mobileHtml += `
-                <button onclick="addDepartment()" class="tap-clean shrink-0 px-3 py-1.5 rounded-full text-sm font-bold bg-white border border-dashed border-slate-400 text-slate-700 hover:bg-slate-100">
-                    + מחלקה
-                </button>
-            `;
-            mobileBar.innerHTML = mobileHtml;
-
-            // Desktop Right Sidebar Vertical Tabs
-            let desktopHtml = store.departments.map((dept, idx) => {
-                const color = getDeptColor(dept.colorId);
-                const isActive = appState.activeDeptId === dept.id;
-                const selCount = dept.items.filter(i => i.status !== '').length;
-                return `
-                    <div onclick="scrollToDepartment('${dept.id}')"
-                         style="background-color: ${color.bg}; border-color: ${isActive ? color.text : color.border};"
-                         class="tap-clean cursor-pointer p-3 rounded-xl border-2 flex items-center justify-between transition-all hover:shadow-xs ${isActive ? 'shadow-sm translate-x-[-2px]' : ''}">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color.text};"></span>
-                            <span class="font-bold text-base truncate" style="color: ${color.text};">${escapeHtml(dept.name)}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            ${selCount > 0 ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white shadow-2xs" style="color: ${color.text};">${selCount}</span>` : ''}
-                            ${appState.editMode ? `
-                                <div class="flex items-center gap-0.5" onclick="event.stopPropagation()">
-                                    <button onclick="moveDepartment('${dept.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-white/70 disabled:opacity-30 text-slate-700" title="הזז למעלה">▲</button>
-                                    <button onclick="moveDepartment('${dept.id}', 1)" ${idx === store.departments.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-white/70 disabled:opacity-30 text-slate-700" title="הזז למטה">▼</button>
-                                </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            desktopList.innerHTML = desktopHtml;
-        }
-
-        function renderMainContent() {
-            const main = document.getElementById('main-content');
-            const store = getActiveStore();
-
-            if (!store) {
-                main.innerHTML = '';
-                return;
-            }
-
-            // =================================================================
-            // COMPACT SHOPPING VIEW MODE ("הצג")
-            // =================================================================
-            if (appState.showOnlySelected) {
-                const nonEmptyDepts = store.departments
-                    .map(dept => ({
-                        dept,
-                        selectedItems: dept.items.filter(i => i.status !== '')
-                    }))
-                    .filter(group => group.selectedItems.length > 0);
-
-                if (nonEmptyDepts.length === 0) {
-                    main.innerHTML = `
-                        <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3 shadow-xs mt-2">
-                            <h2 class="text-lg font-bold text-slate-800">לא נבחרו מוצרים לקנייה</h2>
-                            <p class="text-sm text-slate-500">חזור לרשימה המלאה ולחץ על השורות שברצונך לקנות.</p>
-                            <button onclick="toggleShowMode()" class="mt-2 px-5 py-2.5 rounded-xl bg-brand text-white font-bold text-sm hover:bg-brand-light">חזרה לרשימה המלאה</button>
-                        </div>
-                    `;
-                    return;
-                }
-
-                const sectionsHtml = nonEmptyDepts.map(({ dept, selectedItems }) => {
-                    const rowsHtml = selectedItems.map(item => `
-                        <div onclick="togglePrimaryStatus('${dept.id}', '${item.id}')"
-                             title="לחץ לסימון שנלקח"
-                             class="tap-clean cursor-pointer py-1 px-1.5 rounded-lg hover:bg-slate-100 active:bg-slate-200 text-lg sm:text-xl font-medium text-slate-900 leading-snug transition-colors">
-                            ${escapeHtml(formatCompactItemText(item))}
-                        </div>
-                    `).join('');
-                    return `<div class="space-y-0.5">${rowsHtml}</div>`;
-                }).join(`
-                    <div class="py-1.5 flex items-center gap-2 text-slate-300 select-none" aria-hidden="true">
-                        <div class="h-px bg-slate-300 flex-1"></div>
-                        <span class="text-xs font-mono tracking-widest text-slate-400">----</span>
-                        <div class="h-px bg-slate-300 flex-1"></div>
-                    </div>
-                `);
-
-                main.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-xs">
-                        <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-100">
-                            <span class="text-xs font-semibold text-slate-400">לחיצה על פריט מסירה אותו מהרשימה</span>
-                            <button onclick="copyCompactListToClipboard()" class="tap-clean px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                                <span>העתק רשימה</span>
-                            </button>
-                        </div>
-                        <div class="divide-y-0">
-                            ${sectionsHtml}
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            // =================================================================
-            // FULL INVENTORY / SELECTION & SORT MODE
-            // =================================================================
-            const deptsToRender = store.departments;
-
-            let html = deptsToRender.map((dept, deptIdx) => {
-                const color = getDeptColor(dept.colorId);
-                const itemsToRender = dept.items;
-
-                return `
-                    <section id="dept-card-${dept.id}"
-                             style="background-color: ${color.bg}; border-color: ${color.border};"
-                             class="dept-transition rounded-2xl border-2 p-3 sm:p-4 shadow-xs">
-                        
-                        <!-- Department Header -->
-                        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b" style="border-color: ${color.border};">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${color.text};"></span>
-                                <h2 class="text-lg sm:text-xl font-extrabold truncate" style="color: ${color.text};">${escapeHtml(dept.name)}</h2>
-                            </div>
-
-                            <!-- Department Controls (Color/Rename, Reorder, Delete) -->
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${appState.editMode ? `
-                                    <button onclick="moveDepartment('${dept.id}', -1)" ${deptIdx === 0 ? 'disabled' : ''} class="tap-clean p-2 rounded-lg bg-white/80 hover:bg-white disabled:opacity-30 text-slate-700 font-bold text-xs shadow-2xs" title="הזז מחלקה למעלה">▲</button>
-                                    <button onclick="moveDepartment('${dept.id}', 1)" ${deptIdx === deptsToRender.length - 1 ? 'disabled' : ''} class="tap-clean p-2 rounded-lg bg-white/80 hover:bg-white disabled:opacity-30 text-slate-700 font-bold text-xs shadow-2xs" title="הזז מחלקה למטה">▼</button>
-                                ` : ''}
-                                <button onclick="editDepartment('${dept.id}')" class="tap-clean p-2 rounded-lg bg-white/70 hover:bg-white text-slate-600 hover:text-slate-900 transition-colors" title="ערוך שם, צבע או מחק מחלקה">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                </button>
-                                ${appState.editMode ? `
-                                    <button onclick="deleteDepartment('${dept.id}')" class="tap-clean p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors" title="מחק מחלקה">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    </button>
-                                ` : ''}
-                            </div>
-                        </div>
-
-                        <!-- Product Rows List -->
-                        <div class="space-y-1.5">
-                            ${itemsToRender.length === 0 ? `
-                                <p class="text-sm text-slate-400 py-2 px-1">אין עדיין מוצרים במחלקה זו.</p>
-                            ` : itemsToRender.map((item, itemIdx) => {
-                                const isSelected = item.status !== '';
-                                const hasCustomQty = isSelected && item.status !== 'X';
-
-                                // Clean Sort Mode: ONLY Full Product Name + Up/Down Arrows
-                                if (appState.editMode) {
-                                    return `
-                                        <div id="product-row-${item.id}"
-                                             class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200/90 shadow-2xs">
-                                            <span onclick="renameProduct('${dept.id}', '${item.id}')"
-                                                  title="לחץ לשינוי שם"
-                                                  class="tap-clean cursor-pointer text-base sm:text-lg font-semibold text-slate-800 truncate flex-1 py-0.5">
-                                                ${escapeHtml(item.name)}
-                                            </span>
-                                            <div class="flex items-center gap-1.5 shrink-0">
-                                                <button onclick="moveProduct('${dept.id}', '${item.id}', -1, this)" ${itemIdx === 0 ? 'disabled' : ''}
-                                                        class="tap-clean w-10 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-brand active:text-white disabled:opacity-25 text-slate-700 font-bold text-sm flex items-center justify-center transition-colors" title="הזז למעלה">▲</button>
-                                                <button onclick="moveProduct('${dept.id}', '${item.id}', 1, this)" ${itemIdx === itemsToRender.length - 1 ? 'disabled' : ''}
-                                                        class="tap-clean w-10 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-brand active:text-white disabled:opacity-25 text-slate-700 font-bold text-sm flex items-center justify-center transition-colors" title="הזז למטה">▼</button>
-                                            </div>
-                                        </div>
-                                    `;
-                                }
-
-                                // Normal Mode: Row-Wide Highlight on Click + Bubble Trigger + Rename Icon
-                                return `
-                                    <div id="product-row-${item.id}"
-                                         onclick="togglePrimaryStatus('${dept.id}', '${item.id}')"
-                                         class="tap-clean cursor-pointer flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border-2 transition-all select-none ${
-                                             isSelected
-                                                 ? 'bg-sky-100/95 border-brand border-r-[6px] shadow-xs'
-                                                 : 'bg-white/95 hover:bg-white border-slate-200/75'
-                                         }">
-                                        <!-- Right Side: Bubble Trigger + Product Name + Optional Quantity Pill -->
-                                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <!-- Bubble Trigger Button (1-4, +, -, DEL) -->
-                                            <button onclick="openQuantityPopover(event, '${dept.id}', '${item.id}')"
-                                                    aria-label="אפשרויות כמות עבור ${escapeHtml(item.name)}"
-                                                    class="tap-clean w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors active:scale-95 ${
-                                                        isSelected
-                                                            ? 'bg-white/90 hover:bg-white text-brand border border-brand/20'
-                                                            : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                                                    }"
-                                                    title="בחר כמות (1-4, +, -) או מחיקה">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                                                </svg>
-                                            </button>
-
-                                            <!-- Product Name -->
-                                            <span class="text-base sm:text-lg truncate ${
-                                                isSelected ? 'font-extrabold text-brand-dark' : 'font-medium text-slate-800'
-                                            }">
-                                                ${escapeHtml(item.name)}
-                                            </span>
-
-                                            <!-- Quantity Badge (Only when 1-4, +, or - is chosen) -->
-                                            ${hasCustomQty ? `
-                                                <span dir="ltr" class="shrink-0 px-2.5 py-0.5 rounded-lg bg-brand text-white font-extrabold text-sm shadow-2xs">
-                                                    ${escapeHtml(item.status)}
-                                                </span>
-                                            ` : ''}
-                                        </div>
-
-                                        <!-- Left Side: Inline Rename Icon -->
-                                        <button onclick="event.stopPropagation(); renameProduct('${dept.id}', '${item.id}')"
-                                                class="tap-clean p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-black/5 shrink-0"
-                                                title="ערוך שם מוצר">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                        </button>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-
-                        <!-- Quick Add Product Row at Bottom of Department -->
-                        <form onsubmit="event.preventDefault(); addProduct('${dept.id}', this.querySelector('input'));" class="mt-2.5 flex items-center gap-2">
-                            <input type="text"
-                                   placeholder="+ הוסף מוצר (ברירת מחדל: ${getNextDefaultName(dept.items.map(i => i.name), 'מוצר')})"
-                                   class="flex-1 bg-white/85 focus:bg-white px-3.5 py-2 rounded-xl border border-slate-300/80 focus:border-brand outline-none text-sm sm:text-base placeholder:text-slate-400" />
-                            <button type="submit" class="tap-clean px-4 py-2 rounded-xl bg-white hover:bg-brand hover:text-white text-brand font-bold text-sm border border-slate-300/80 shadow-2xs transition-colors shrink-0">
-                                הוסף
-                            </button>
-                        </form>
-                    </section>
-                `;
-            }).join('');
-
-            // Bottom "Add Department" button for convenience
-            html += `
-                <button onclick="addDepartment()" class="tap-clean w-full py-3.5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-brand text-slate-600 hover:text-brand font-bold text-base bg-white/60 hover:bg-white transition-all flex items-center justify-center gap-2">
-                    <span class="text-xl">+</span>
-                    <span>הוסף מחלקה חדשה</span>
-                </button>
-            `;
-
-            main.innerHTML = html;
-        }
-
-        /* =========================================================
-           CUSTOM MODALS & BACKUP UTILITIES
-           ========================================================= */
-
-        let modalConfirmCallback = null;
-        let modalSelectedColor = null;
-
-        function openPromptModal({ title, initialValue = '', placeholder = '', showColors = false, selectedColorId = null, onConfirm }) {
-            const modal = document.getElementById('custom-modal');
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-message').classList.add('hidden');
-            document.getElementById('modal-backup-wrapper').classList.add('hidden');
-
-            const inputWrapper = document.getElementById('modal-input-wrapper');
-            const input = document.getElementById('modal-input');
-            inputWrapper.classList.remove('hidden');
-            input.value = initialValue;
-            input.placeholder = placeholder;
-
-            const colorWrapper = document.getElementById('modal-color-wrapper');
-            if (showColors) {
-                colorWrapper.classList.remove('hidden');
-                modalSelectedColor = selectedColorId || DEPT_PALETTE[0].id;
-                renderColorSwatches();
-            } else {
-                colorWrapper.classList.add('hidden');
-                modalSelectedColor = null;
-            }
-
-            const btnConfirm = document.getElementById('modal-btn-confirm');
-            btnConfirm.textContent = 'שמור';
-            btnConfirm.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs';
-
-            modalConfirmCallback = () => {
-                onConfirm(input.value, modalSelectedColor);
-                closeModal();
-            };
-
-            btnConfirm.onclick = modalConfirmCallback;
-            input.onkeydown = (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    modalConfirmCallback();
-                }
-            };
-
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                input.focus();
-                input.select();
-            }, 40);
-        }
-
-        function renderColorSwatches() {
-            const container = document.getElementById('modal-color-swatches');
-            container.innerHTML = DEPT_PALETTE.map(c => {
-                const active = c.id === modalSelectedColor;
-                return `
-                    <button type="button" onclick="modalSelectedColor = '${c.id}'; renderColorSwatches();"
-                            style="background-color: ${c.pill}; border-color: ${active ? c.text : c.border};"
-                            class="w-9 h-9 rounded-full border-2 flex items-center justify-center transition-transform ${active ? 'scale-110 shadow-xs' : ''}"
-                            title="${c.name}">
-                        ${active ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: ${c.text};"></span>` : ''}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function openConfirmModal({ title, message, confirmText = 'אישור', danger = false, onConfirm }) {
-            const modal = document.getElementById('custom-modal');
-            document.getElementById('modal-title').textContent = title;
-
-            const msgEl = document.getElementById('modal-message');
-            msgEl.textContent = message;
-            msgEl.classList.remove('hidden');
-
-            document.getElementById('modal-input-wrapper').classList.add('hidden');
-            document.getElementById('modal-color-wrapper').classList.add('hidden');
-            document.getElementById('modal-backup-wrapper').classList.add('hidden');
-
-            const btnConfirm = document.getElementById('modal-btn-confirm');
-            btnConfirm.textContent = confirmText;
-            btnConfirm.className = danger
-                ? 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs'
-                : 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs';
-
-            btnConfirm.onclick = () => {
-                onConfirm();
-                closeModal();
-            };
-
-            modal.classList.remove('hidden');
-        }
-
-        function openBackupModal() {
-            closePopover();
-            const modal = document.getElementById('custom-modal');
-            document.getElementById('modal-title').textContent = 'גיבוי ושחזור רשימות';
-            const msgEl = document.getElementById('modal-message');
-            msgEl.textContent = 'ניתן להעתיק את קוד הגיבוי כדי להעביר את החנויות והמוצרים למכשיר אחר, או להדביק כאן גיבוי קודם וללחוץ על שחזור.';
-            msgEl.classList.remove('hidden');
-
-            document.getElementById('modal-input-wrapper').classList.add('hidden');
-            document.getElementById('modal-color-wrapper').classList.add('hidden');
-            document.getElementById('modal-backup-wrapper').classList.remove('hidden');
-
-            const textarea = document.getElementById('modal-backup-text');
-            textarea.value = JSON.stringify(appState.stores);
-
-            const btnConfirm = document.getElementById('modal-btn-confirm');
-            btnConfirm.textContent = 'סגור';
-            btnConfirm.className = 'px-5 py-2 rounded-xl text-sm font-bold text-white bg-brand hover:bg-brand-light shadow-xs';
-            btnConfirm.onclick = closeModal;
-
-            modal.classList.remove('hidden');
-        }
-
-        function copyBackupToClipboard() {
-            const textarea = document.getElementById('modal-backup-text');
-            textarea.select();
-            document.execCommand('copy');
-            showToast('הגיבוי הועתק ללוח');
-        }
-
-        function importBackupFromText() {
-            const textarea = document.getElementById('modal-backup-text');
-            try {
-                const parsed = JSON.parse(textarea.value.trim());
-                if (!Array.isArray(parsed) || parsed.length === 0) {
-                    throw new Error('Invalid format');
-                }
-                appState.stores = parsed;
-                appState.activeStoreId = parsed[0].id;
-                appState.activeDeptId = parsed[0].departments?.[0]?.id || null;
-                appState.showOnlySelected = false;
-                saveState();
-                renderAll();
-                closeModal();
-                showToast('הנתונים שוחזרו בהצלחה!');
-            } catch (e) {
-                showToast('שגיאה: קוד הגיבוי אינו תקין');
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('custom-modal').classList.add('hidden');
-        }
-
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            toast.textContent = text;
-            toast.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2400);
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // Close popover on outside click or Escape key
-        document.addEventListener('click', (e) => {
-            const popover = document.getElementById('quantity-popover');
-            if (popover && !popover.classList.contains('hidden') && !popover.contains(e.target)) {
-                closePopover();
-            }
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closePopover();
-                closeModal();
-            }
-        });
-
-        // Start App
-        window.onload = initApp;
-    </script>
+          </section>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    loadState();
+    renderAll();
+  </script>
 </body>
 </html>
